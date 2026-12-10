@@ -1,0 +1,218 @@
+{% from 'components/brand_logo.html' import render_brand_logo %}
+
+{% macro render_nav_items(is_mobile=false) %}
+  {% set dashboard_active = (request.endpoint == 'dashboard.index') %}
+  {% set step_items = [
+    (1, 'Profile', url_for('profile.index'), 'bi-person-badge', request.endpoint and request.endpoint.startswith('profile.'), workflow_status and workflow_status.step1_done, (workflow_status.step1_unlocked if workflow_status else true)),
+    (2, 'Target Role', url_for('career.index'), 'bi-crosshair', request.endpoint and request.endpoint.startswith('career.'), workflow_status and workflow_status.step2_done and workflow_status.step2_unlocked, (workflow_status.step2_unlocked if workflow_status else false)),
+    (3, 'Skill Match', url_for('analysis.index'), 'bi-graph-up-arrow', request.endpoint and request.endpoint.startswith('analysis.'), workflow_status and workflow_status.step3_done and workflow_status.step3_unlocked, (workflow_status.step3_unlocked if workflow_status else false)),
+    (4, 'Roadmap', url_for('roadmap.index'), 'bi-signpost-2', request.endpoint and request.endpoint.startswith('roadmap.'), workflow_status and workflow_status.step4_done and workflow_status.step4_unlocked, (workflow_status.step4_unlocked if workflow_status else false))
+  ] %}
+  <ul class="sidebar-nav-list list-unstyled mb-0">
+    <li>
+      <a
+        href="{{ url_for('dashboard.index') }}"
+        class="sidebar-link {% if dashboard_active %}active{% endif %} {% if is_mobile %}mobile-sidebar-link{% endif %}"
+        aria-label="Dashboard"
+        {% if dashboard_active %}aria-current="page"{% endif %}
+        {% if not is_mobile %}data-bs-placement="right" data-sidebar-tooltip="Dashboard"{% endif %}
+      >
+        <i class="bi bi-grid-fill sidebar-icon" aria-hidden="true"></i>
+        <span class="sidebar-label">Dashboard</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-divider" role="separator"></div>
+  <div class="sidebar-section-label">4-Step Guide</div>
+
+  <ul class="sidebar-nav-list list-unstyled mb-0">
+    {% for step_num, label, href, icon, is_active, is_done, is_unlocked in step_items %}
+      {% set is_current_workflow = (workflow_status and workflow_status.current_step == step_num and is_unlocked) %}
+      <li>
+        <a
+          href="{{ href }}"
+          class="sidebar-link {% if is_active %}active{% endif %} {% if not is_unlocked %}is-locked{% endif %} {% if is_mobile %}mobile-sidebar-link{% endif %}"
+          aria-label="{{ label }}"
+          {% if is_active %}aria-current="page"{% endif %}
+          {% if not is_unlocked %}aria-disabled="true" tabindex="-1" data-locked="true"{% endif %}
+          {% if not is_mobile %}data-bs-placement="right" data-sidebar-tooltip="Step {{ step_num }}: {{ label }}{% if not is_unlocked %} (Locked){% endif %}"{% endif %}
+        >
+          <i class="bi {{ icon }} sidebar-icon" aria-hidden="true"></i>
+          <span class="sidebar-label">{{ label }}</span>
+          <span
+            class="sidebar-step-badge {% if not is_unlocked %}is-locked{% elif is_done %}is-done{% elif is_active or is_current_workflow %}is-active{% endif %}"
+            title="Step {{ step_num }}: {{ label }}{% if not is_unlocked %} (Locked){% endif %}"
+            aria-hidden="true"
+          >
+            {% if not is_unlocked %}
+              <i class="bi bi-lock-fill"></i>
+            {% elif is_done %}
+              <i class="bi bi-check-lg"></i>
+            {% else %}
+              {{ step_num }}
+            {% endif %}
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{% if current_user %}
+  <!-- Desktop Fixed Left Sidebar -->
+  <aside id="desktopSidebar" class="skillsync-sidebar d-none d-lg-flex flex-column" aria-label="Primary navigation">
+    <div class="sidebar-header">
+      <a class="skillsync-brand text-decoration-none" href="{{ url_for('dashboard.index') }}" aria-label="SkillSync Dashboard">
+        {{ render_brand_logo('nav') }}
+        <span class="skillsync-brand-text">SkillSync</span>
+      </a>
+
+      <button
+        type="button"
+        id="sidebarToggleBtn"
+        class="sidebar-toggle-btn"
+        aria-label="Collapse sidebar"
+        aria-expanded="true"
+        aria-controls="desktopSidebar"
+        data-bs-placement="right"
+        data-sidebar-tooltip="Expand sidebar"
+      >
+        <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav flex-grow-1 overflow-y-auto" aria-label="Main navigation">
+      {{ render_nav_items(is_mobile=false) }}
+    </nav>
+
+    <div class="sidebar-footer mt-auto">
+      <a
+        href="{{ url_for('dashboard.settings') }}"
+        class="sidebar-link sidebar-settings-link {% if request.endpoint == 'dashboard.settings' %}is-settings-active{% endif %}"
+        aria-label="Settings and Reset"
+        data-bs-placement="right"
+        data-sidebar-tooltip="Settings"
+      >
+        <i class="bi bi-gear sidebar-icon" aria-hidden="true"></i>
+        <span class="sidebar-settings-text">Settings</span>
+      </a>
+
+      <button
+        type="button"
+        class="sidebar-link sidebar-logout-link mt-1 w-100 border-0 bg-transparent text-start"
+        aria-label="Sign Out"
+        data-bs-toggle="modal"
+        data-bs-target="#signOutModal"
+        data-bs-placement="right"
+        data-sidebar-tooltip="Sign Out"
+      >
+        <i class="bi bi-box-arrow-right sidebar-icon" aria-hidden="true"></i>
+        <span class="sidebar-label">Sign Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile & Tablet Slim Top Bar -->
+  <header class="mobile-topbar d-lg-none sticky-top">
+    <div class="container-fluid px-3 d-flex align-items-center justify-content-between h-100">
+      <div class="d-flex align-items-center gap-2">
+        <button
+          class="btn mobile-menu-btn"
+          type="button"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#mobileSidebarOffcanvas"
+          aria-controls="mobileSidebarOffcanvas"
+          aria-label="Open navigation menu"
+        >
+          <i class="bi bi-list fs-4" aria-hidden="true"></i>
+        </button>
+
+        <a class="skillsync-brand text-decoration-none" href="{{ url_for('dashboard.index') }}" aria-label="SkillSync Dashboard">
+          {{ render_brand_logo('nav') }}
+          <span class="skillsync-brand-text">SkillSync</span>
+        </a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="user-initials user-initials-sm" title="{{ current_user.full_name }}" aria-hidden="true">
+          {{ current_user.get_initials() }}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bootstrap Offcanvas Sidebar -->
+  <div
+    class="offcanvas offcanvas-start skillsync-offcanvas d-lg-none"
+    tabindex="-1"
+    id="mobileSidebarOffcanvas"
+    aria-labelledby="mobileSidebarLabel"
+  >
+    <div class="offcanvas-header border-bottom">
+      <a class="skillsync-brand text-decoration-none" id="mobileSidebarLabel" href="{{ url_for('dashboard.index') }}" aria-label="SkillSync Dashboard">
+        {{ render_brand_logo('nav') }}
+        <span class="skillsync-brand-text">SkillSync</span>
+      </a>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column overflow-y-auto p-3">
+      <nav class="flex-grow-1" aria-label="Mobile navigation">
+        {{ render_nav_items(is_mobile=true) }}
+      </nav>
+
+      <div class="sidebar-footer mt-auto pt-3 border-top">
+        <a
+          href="{{ url_for('dashboard.settings') }}"
+          class="sidebar-link sidebar-settings-link mobile-sidebar-link mb-1 {% if request.endpoint == 'dashboard.settings' %}is-settings-active{% endif %}"
+          aria-label="Settings"
+        >
+          <i class="bi bi-gear sidebar-icon" aria-hidden="true"></i>
+          <span class="sidebar-settings-text">Settings</span>
+        </a>
+
+        <button
+          type="button"
+          class="sidebar-link sidebar-logout-link mobile-sidebar-link w-100 border-0 bg-transparent text-start"
+          aria-label="Sign Out"
+          data-bs-toggle="modal"
+          data-bs-target="#signOutModal"
+        >
+          <i class="bi bi-box-arrow-right sidebar-icon" aria-hidden="true"></i>
+          <span class="sidebar-label">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+{% else %}
+  <!-- Unauthenticated Top Bar -->
+  <nav class="navbar navbar-expand-lg navbar-skillsync sticky-top">
+    <div class="container">
+      <a class="navbar-brand skillsync-brand" href="{{ url_for('auth.login') }}" aria-label="SkillSync">
+        {{ render_brand_logo('nav') }}
+        <span class="skillsync-brand-text">SkillSync</span>
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-2">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">
+              Sign In
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary-gradient btn-sm px-3" href="{{ url_for('auth.register') }}">
+              Get Started
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+{% endif %}

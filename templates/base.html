@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}SkillSync &mdash; Career &amp; Skill Guidance{% endblock %}</title>
+  <meta name="description" content="SkillSync helps you track your skills, compare them with target roles, and follow a personalized learning roadmap.">
+
+  <!-- Favicons & App Icons -->
+  {% block head_icons %}
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  {% endblock %}
+
+  <!-- Early Theme Initialization (prevents light/dark flash before render) -->
+  <script>
+    (function () {
+      var THEME_KEY = 'skillsync-theme';
+      var VALID = { light: true, dark: true, system: true };
+
+      function getSavedPreference() {
+        try {
+          var raw = localStorage.getItem(THEME_KEY);
+          return raw && VALID[raw] ? raw : 'system';
+        } catch (e) {
+          return 'system';
+        }
+      }
+
+      function resolveTheme(pref) {
+        if (pref === 'light' || pref === 'dark') return pref;
+        try {
+          return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        } catch (e) {
+          return 'light';
+        }
+      }
+
+      function applyTheme(pref) {
+        var validPref = pref && VALID[pref] ? pref : 'system';
+        var resolved = resolveTheme(validPref);
+        var root = document.documentElement;
+        root.setAttribute('data-bs-theme', resolved);
+        root.setAttribute('data-theme-preference', validPref);
+        root.style.colorScheme = resolved;
+        return { preference: validPref, resolved: resolved };
+      }
+
+      function setPreference(pref) {
+        var validPref = pref && VALID[pref] ? pref : 'system';
+        try {
+          localStorage.setItem(THEME_KEY, validPref);
+        } catch (e) {}
+        return applyTheme(validPref);
+      }
+
+      var initialPref = getSavedPreference();
+      applyTheme(initialPref);
+
+      window.SkillSyncTheme = {
+        STORAGE_KEY: THEME_KEY,
+        getPreference: getSavedPreference,
+        resolveTheme: resolveTheme,
+        applyTheme: applyTheme,
+        setPreference: setPreference
+      };
+    })();
+  </script>
+
+  {% if current_user %}
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('skillsync_sidebar_collapsed') === 'true') {
+          document.documentElement.classList.add('sidebar-collapsed');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  {% endif %}
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% if current_user %}has-sidebar-layout{% else %}auth-layout{% endif %}">
+
+  <!-- Navigation (Sidebar for authenticated users, Top Bar for guests) -->
+  {% include 'components/navbar.html' %}
+
+  <div class="app-main-wrapper">
+    <!-- Global Flash Alerts -->
+    {% include 'components/alerts.html' %}
+
+    <!-- Main Content Container -->
+    <main class="flex-grow-1">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Footer -->
+    {% include 'components/footer.html' %}
+  </div>
+
+  {% if current_user %}
+    {% include 'components/signout_modal.html' %}
+  {% endif %}
+
+  <!-- Bootstrap 5.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <!-- Custom Application Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

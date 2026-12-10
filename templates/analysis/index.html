@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Skill Match &mdash; SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1 small">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}" class="text-decoration-none text-muted">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Step 3: Skill Match</li>
+      </ol>
+    </nav>
+    <h2 class="fw-bold mb-1 text-dark">Your Skill Match</h2>
+    <p class="text-muted small mb-0">Compare your skills and levels against what your target role requires.</p>
+  </div>
+
+  {% set current_step = 3 %}
+  {% include 'components/stepper.html' %}
+
+  <!-- State 1: No Active Target Role Defined -->
+  {% if not active_target %}
+    <div class="skillsync-card p-5 text-center bg-white border mb-4">
+      <div class="stat-icon-wrapper stat-icon-sky mx-auto mb-3" style="width: 58px; height: 58px; font-size: 1.75rem;">
+        <i class="bi bi-bullseye"></i>
+      </div>
+      <h4 class="fw-bold text-dark mb-2">No Active Career Target Selected</h4>
+      <p class="text-muted small mx-auto mb-4" style="max-width: 500px;">
+        Choose a career role or upload a job description first so we can check how well your skills match.
+      </p>
+      <a href="{{ url_for('career.index') }}" class="btn btn-primary-gradient px-4 py-2">
+        <i class="bi bi-crosshair me-1"></i> Choose Target Role
+      </a>
+    </div>
+
+  <!-- State 2: Active Target Exists But Zero Required Skills -->
+  {% elif not analysis or analysis.total_required_count == 0 %}
+    <div class="skillsync-card p-4 border-warning bg-light-subtle mb-4">
+      <div class="d-flex align-items-start gap-3">
+        <div class="stat-icon-wrapper flex-shrink-0" style="width: 48px; height: 48px; font-size: 1.35rem; background-color: #fef3c7;">
+          <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+        </div>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold text-dark mb-1">No Required Skills Configured</h5>
+          <p class="text-muted small mb-3">
+            Your target role <strong>{{ active_target.role_title }}</strong> has no required skills yet. Add skills to see your match score.
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('career.index', edit_skills=1) }}" class="btn btn-warning btn-sm px-3">
+              <i class="bi bi-pencil-square me-1"></i> Add Required Skills
+            </a>
+            <button type="button" class="btn btn-outline-danger btn-sm px-3" data-bs-toggle="modal" data-bs-target="#changeTargetRoleModal">
+              <i class="bi bi-arrow-repeat me-1"></i> Change target role
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- State 3: Valid Target & Skill Match Results -->
+  {% else %}
+    {% set score_val = (analysis.match_percentage or 0)|round(0, 'common')|int %}
+    {% set have_count = have_skills|length %}
+    {% set improve_count = needs_improvement_skills|length %}
+    {% set learn_count = to_learn_skills|length %}
+
+    <!-- Target Overview & Single Match Summary Card -->
+    <div class="skillsync-card p-4 mb-4 bg-white border">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 border-bottom mb-4">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle small fw-bold">
+              <i class="bi bi-check-circle-fill me-1"></i> Active Target
+            </span>
+            {% if active_target.source_type == 'predefined' %}
+              <span class="badge bg-light text-secondary border small">Standard Role</span>
+            {% elif active_target.source_type == 'uploaded_file' %}
+              <span class="badge bg-info-subtle text-info border border-info-subtle small">Uploaded File ({{ active_target.original_filename }})</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small">Pasted Job Description</span>
+            {% endif %}
+          </div>
+          <h3 class="fw-bold text-dark mb-1">{{ active_target.role_title }}</h3>
+          {% if active_target.company and active_target.company != 'Industry Standard Benchmark' %}
+            <div class="text-muted small"><i class="bi bi-building me-1"></i> {{ active_target.company }}</div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <form action="{{ url_for('analysis.recalculate') }}" method="POST" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm" id="recalculateBtn">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Match
+            </button>
+          </form>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="changeTargetRoleBtn" data-bs-toggle="modal" data-bs-target="#changeTargetRoleModal">
+            <i class="bi bi-arrow-repeat me-1"></i> Change target role
+          </button>
+        </div>
+      </div>
+
+      <!-- Score Visual & Summary Counts (shown once) -->
+      <div class="row g-4 align-items-center">
+        <div class="col-md-4 text-center border-md-end">
+          <div class="match-score-radial-wrapper mx-auto mb-2 {% if score_val > 70 %}score-emerald{% elif score_val >= 40 %}score-amber{% else %}score-rose{% endif %}">
+            <div class="match-score-number">
+              {{ analysis.formatted_score() }}
+            </div>
+            <div class="match-score-label">MATCH SCORE</div>
+          </div>
+          <div class="small fw-semibold mt-2" id="matchScoreStatusLabel">
+            {% if score_val > 70 %}
+              <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> {{ score_label }}</span>
+            {% elif score_val >= 40 %}
+              <span class="text-warning-emphasis"><i class="bi bi-exclamation-circle-fill me-1"></i> {{ score_label }}</span>
+            {% else %}
+              <span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i> {{ score_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <h5 class="fw-bold text-dark mb-2">How well you match</h5>
+          <p class="text-muted small mb-3">
+            Related skills and your current proficiency levels are factored into your match score.
+          </p>
+
+          <div class="progress mb-4" style="height: 12px; border-radius: var(--radius-full);">
+            <div
+              class="progress-bar {% if score_val > 70 %}bg-success{% elif score_val >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+              role="progressbar"
+              style="width: {{ score_val }}%;"
+              aria-valuenow="{{ score_val }}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            ></div>
+          </div>
+
+          <!-- Single place displaying the summary counts -->
+          <div class="d-flex flex-wrap gap-3" id="matchSummaryCounts">
+            <div class="px-3 py-2 bg-success-subtle rounded-3 border border-success-subtle text-success fw-semibold small">
+              <i class="bi bi-check-circle-fill me-1"></i>
+              {{ have_count }} {% if have_count == 1 %}skill you have{% else %}skills you have{% endif %}
+            </div>
+            <div class="px-3 py-2 bg-warning-subtle rounded-3 border border-warning-subtle text-warning-emphasis fw-semibold small">
+              <i class="bi bi-arrow-up-circle-fill me-1"></i>
+              {{ improve_count }} need improvement
+            </div>
+            <div class="px-3 py-2 bg-danger-subtle rounded-3 border border-danger-subtle text-danger fw-semibold small">
+              <i class="bi bi-plus-circle-fill me-1"></i>
+              {{ learn_count }} to learn
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Three Main Groups: Skills you have, Needs improvement, Skills to learn -->
+    <div class="row g-4 mb-4">
+
+      <!-- Group 1: Skills you have (100%) -->
+      <div class="col-lg-4">
+        <div class="skillsync-card p-4 h-100 border-start border-success border-4 shadow-sm bg-white">
+          <div class="mb-3">
+            <h5 class="fw-bold text-success mb-1 d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill"></i> Skills you have
+            </h5>
+            <p class="text-muted small mb-0">
+              Skills that meet or exceed the required level.
+            </p>
+          </div>
+
+          <div class="d-flex flex-column gap-2" style="min-height: 120px;">
+            {% for item in have_skills %}
+              <div class="p-2 px-3 bg-light rounded-3 border d-flex flex-column gap-1">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <span class="fw-semibold text-dark small">{{ item.required_skill }}</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle small">100%</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.78rem;">
+                  Required: {{ item.required_level }} &bull; Your level: {{ item.user_level }}
+                </div>
+              </div>
+            {% else %}
+              <div class="text-muted small fst-italic py-4 text-center bg-light rounded-3 border">
+                <i class="bi bi-info-circle me-1"></i> No direct full matches yet.
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Group 2: Needs improvement (60% lower level & 50% partly covered) -->
+      <div class="col-lg-4">
+        <div class="skillsync-card p-4 h-100 border-start border-warning border-4 shadow-sm bg-white">
+          <div class="mb-3">
+            <h5 class="fw-bold text-warning-emphasis mb-1 d-flex align-items-center gap-2">
+              <i class="bi bi-arrow-up-circle-fill"></i> Needs improvement
+            </h5>
+            <p class="text-muted small mb-0">
+              Skills to level up or build from a related skill.
+            </p>
+          </div>
+
+          <div class="d-flex flex-column gap-2" style="min-height: 120px;">
+            {% for item in needs_improvement_skills %}
+              <div class="p-2 px-3 bg-light rounded-3 border d-flex flex-column gap-1">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <span class="fw-semibold text-dark small">{{ item.required_skill }}</span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle small">{{ item.coverage }}%</span>
+                </div>
+                {% if item.status == 'partly covered' %}
+                  <div class="text-dark" style="font-size: 0.8rem;">
+                    {{ item.short_reason }}
+                  </div>
+                  <div class="text-muted" style="font-size: 0.76rem;">
+                    Required: {{ item.required_level }}
+                  </div>
+                {% else %}
+                  <div class="text-muted" style="font-size: 0.78rem;">
+                    Your level: {{ item.user_level }} &bull; Required: {{ item.required_level }}
+                  </div>
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="text-muted small fst-italic py-4 text-center bg-light rounded-3 border">
+                <i class="bi bi-check2-all me-1"></i> No partial or lower-level gaps.
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Group 3: Skills to learn (0%) -->
+      <div class="col-lg-4">
+        <div class="skillsync-card p-4 h-100 border-start border-danger border-4 shadow-sm bg-white">
+          <div class="mb-3">
+            <h5 class="fw-bold text-danger mb-1 d-flex align-items-center gap-2">
+              <i class="bi bi-plus-circle-fill"></i> Skills to learn
+            </h5>
+            <p class="text-muted small mb-0">
+              Skills not yet on your profile or covered by related skills.
+            </p>
+          </div>
+
+          <div class="d-flex flex-column gap-2 mb-3" style="min-height: 120px;">
+            {% for item in to_learn_skills %}
+              <div class="p-2 px-3 bg-light rounded-3 border d-flex flex-column gap-1">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <span class="fw-semibold text-dark small">{{ item.required_skill }}</span>
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle small">0%</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.78rem;">
+                  Required: {{ item.required_level }}
+                </div>
+              </div>
+            {% else %}
+              <div class="text-success small fw-semibold py-4 text-center bg-light rounded-3 border">
+                <i class="bi bi-trophy-fill me-1"></i> No completely missing skills!
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-end align-items-center text-muted small mt-auto pt-2 border-top">
+            <a href="{{ url_for('profile.index') }}" class="text-decoration-none fw-semibold">
+              Update Profile <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  {% endif %}
+
+  <!-- Step Navigation Footer -->
+  <div class="step-nav-footer mt-4">
+    <a href="{{ url_for('career.index') }}" class="btn btn-outline-secondary px-3">
+      <i class="bi bi-arrow-left me-1"></i> Back to Step 2: Target Role
+    </a>
+    {% if active_target and analysis and analysis.total_required_count > 0 %}
+      <a href="{{ url_for('roadmap.index') }}" class="btn btn-primary-gradient px-4 py-2">
+        Continue to Step 4: Roadmap <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    {% else %}
+      <button type="button" class="btn btn-primary-gradient px-4 py-2" disabled title="Select a target role with required skills to continue">
+        Continue to Step 4: Roadmap <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    {% endif %}
+  </div>
+
+</div>
+{% include 'components/change_target_role_modal.html' %}
+{% endblock %}

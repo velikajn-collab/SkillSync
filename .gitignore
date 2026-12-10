@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Flask & SQLite Instance folder
+instance/
+*.db
+*.sqlite3
+
+# Uploaded Files
+uploads/
+*.docx
+*.pdf
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+
+# Additional virtual environments
+.venv/
+
+# All environment variable files
+.env.*
+
+# SQLite database variants
+*.sqlite
+
+# Uploaded files inside Flask static folder
+static/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db

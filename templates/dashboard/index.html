@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard &mdash; SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- 1. Welcome Banner -->
+  <section class="hero-welcome-banner hero-welcome-compact mb-4" aria-label="Welcome">
+    {% if show_fresh_start_cta %}
+      <div class="hero-welcome-inner">
+        <div class="hero-welcome-text">
+          <h2 class="h3 fw-bold mb-1">Welcome back, {{ user.full_name }}!</h2>
+          <p class="mb-0 text-white-50">It only takes a few minutes.</p>
+        </div>
+        <a href="{{ url_for('profile.index') }}" class="hero-fresh-start-btn">
+          <span>Start by creating your profile</span>
+          <i class="bi bi-arrow-right hero-fresh-start-btn-icon" aria-hidden="true"></i>
+        </a>
+      </div>
+    {% else %}
+      <h2 class="h3 fw-bold mb-1">Welcome back, {{ user.full_name }}!</h2>
+      <p class="mb-0 text-white-50">Here&rsquo;s a quick look at your learning progress.</p>
+    {% endif %}
+  </section>
+
+  <!-- 2. Full-Width Box-Free Progress Tracker -->
+  {% set s1_state = 'done' if workflow_status and workflow_status.step1_done else 'current' %}
+  {% if workflow_status and workflow_status.step1_done %}
+    {% set s1_status = overview.extracted_skills_count ~ ' skills added' %}
+  {% elif overview.extracted_skills_count > 0 %}
+    {% set s1_status = overview.extracted_skills_count ~ ' of 3 skills added' %}
+  {% else %}
+    {% set s1_status = 'Add your skills' %}
+  {% endif %}
+
+  {% if not workflow_status or not workflow_status.step2_unlocked %}
+    {% set s2_state = 'locked' %}
+  {% elif workflow_status.step2_done %}
+    {% set s2_state = 'done' %}
+  {% else %}
+    {% set s2_state = 'current' %}
+  {% endif %}
+  {% if active_target and workflow_status and workflow_status.step2_done %}
+    {% set s2_status = active_target.role_title %}
+  {% elif active_target %}
+    {% set s2_status = 'Add required skills' %}
+  {% else %}
+    {% set s2_status = 'Choose a target role' %}
+  {% endif %}
+
+  {% if not workflow_status or not workflow_status.step3_unlocked %}
+    {% set s3_state = 'locked' %}
+  {% elif workflow_status.step3_done %}
+    {% set s3_state = 'done' %}
+  {% else %}
+    {% set s3_state = 'current' %}
+  {% endif %}
+  {% if workflow_status and workflow_status.step3_done and analysis and analysis.match_percentage is not none %}
+    {% set s3_status = analysis.formatted_score() ~ ' match' %}
+  {% else %}
+    {% set s3_status = 'Analysis pending' %}
+  {% endif %}
+
+  {% if not workflow_status or not workflow_status.step4_unlocked %}
+    {% set s4_state = 'locked' %}
+  {% elif workflow_status.step4_done %}
+    {% set s4_state = 'done' %}
+  {% else %}
+    {% set s4_state = 'current' %}
+  {% endif %}
+  {% if workflow_status and workflow_status.step4_done and roadmap_status == 'all_matched' %}
+    {% set s4_status = 'All skills matched' %}
+  {% elif workflow_status and workflow_status.step4_done and roadmap_record %}
+    {% set s4_status = roadmap_record.missing_skills_count ~ ' skill' ~ ('s' if roadmap_record.missing_skills_count != 1 else '') ~ ' to learn' %}
+  {% else %}
+    {% set s4_status = 'Complete your skill match' %}
+  {% endif %}
+
+  {% set tracker_steps = [
+    (1, 'Profile', s1_state, s1_status, url_for('profile.index')),
+    (2, 'Target Role', s2_state, s2_status, url_for('career.index')),
+    (3, 'Skill Match', s3_state, s3_status, url_for('analysis.index')),
+    (4, 'Roadmap', s4_state, s4_status, url_for('roadmap.index'))
+  ] %}
+
+  <nav class="dashboard-timeline mb-4" aria-label="Learning progress">
+    <ol class="dashboard-timeline-list">
+      {% for num, title, state, status_text, href in tracker_steps %}
+        <li class="dashboard-timeline-step is-{{ state }}" {% if state == 'current' %}aria-current="step"{% endif %}>
+          {% if state == 'locked' %}
+            <button
+              type="button"
+              class="dashboard-timeline-trigger dashboard-timeline-locked-trigger"
+              aria-disabled="true"
+              aria-label="{{ title }} is locked. Complete the previous step first."
+              data-locked-step="true"
+            >
+              <span class="dashboard-timeline-circle" aria-hidden="true">
+                <i class="bi bi-lock-fill"></i>
+              </span>
+              <span class="dashboard-timeline-body">
+                <span class="dashboard-timeline-step-label">STEP {{ num }}</span>
+                <span class="dashboard-timeline-title is-muted">{{ title }}</span>
+                <span class="dashboard-timeline-status">{{ status_text }}</span>
+              </span>
+            </button>
+          {% else %}
+            <a
+              href="{{ href }}"
+              class="dashboard-timeline-trigger dashboard-timeline-link"
+              aria-label="Step {{ num }}: {{ title }} — {{ status_text }}"
+            >
+              <span class="dashboard-timeline-circle" aria-hidden="true">
+                {% if state == 'done' %}
+                  <i class="bi bi-check-lg"></i>
+                {% else %}
+                  <span>{{ num }}</span>
+                {% endif %}
+              </span>
+              <span class="dashboard-timeline-body">
+                <span class="dashboard-timeline-step-label">STEP {{ num }}</span>
+                <span class="dashboard-timeline-title">{{ title }}</span>
+                <span class="dashboard-timeline-status">{{ status_text }}</span>
+              </span>
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <!-- 3. Two-Column Layout: Personalized Learning Roadmap (Left) + User Details (Right) -->
+  <div class="row g-4 align-items-start">
+
+    <!-- Left Column: Restored Original Personalized Learning Roadmap -->
+    <div class="col-lg-8">
+      <!-- Section 2: Personalized Learning Roadmap -->
+      <div class="skillsync-card p-4 mb-4 bg-white border">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-3 border-bottom mb-3">
+          <div>
+            <h4 class="fw-bold text-dark mb-1">Personalized Learning Roadmap</h4>
+            <p class="text-muted small mb-0">Step-by-step resources for the skills you need next.</p>
+          </div>
+
+          {% if workflow_status and workflow_status.step4_unlocked %}
+            <a href="{{ url_for('roadmap.index') }}" class="btn btn-outline-primary btn-sm flex-shrink-0">
+              <i class="bi bi-compass me-1"></i> Open Roadmap
+            </a>
+          {% endif %}
+        </div>
+
+        {% if not active_target %}
+          <div class="p-4 text-center bg-light rounded-3 border">
+            <div class="stat-icon-wrapper stat-icon-emerald mx-auto mb-2" style="width: 50px; height: 50px; font-size: 1.4rem;">
+              <i class="bi bi-compass"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">Awaiting Career Target</h5>
+            <p class="text-muted small mx-auto mb-3" style="max-width: 460px;">
+              Once you pick a target role, we will organize the skills you need into easy steps with free learning links.
+            </p>
+            {% if workflow_status and workflow_status.step2_unlocked %}
+              <a href="{{ url_for('career.index') }}" class="btn btn-outline-primary btn-sm px-4">
+                <i class="bi bi-bullseye me-1"></i> Choose Target Role
+              </a>
+            {% else %}
+              <a href="{{ url_for('profile.index', section='skills') }}" class="btn btn-outline-primary btn-sm px-4">
+                <i class="bi bi-plus-circle me-1"></i> Add Skills First
+              </a>
+            {% endif %}
+          </div>
+
+        {% elif roadmap_status in ('profile_incomplete', 'needs_analysis') %}
+          <div class="p-4 text-center bg-light rounded-3 border">
+            <div class="stat-icon-wrapper stat-icon-emerald mx-auto mb-2" style="width: 50px; height: 50px; font-size: 1.4rem;">
+              <i class="bi bi-lock"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">Roadmap Waiting for Skill Match</h5>
+            <p class="text-muted small mx-auto mb-3" style="max-width: 460px;">
+              {% if roadmap_status == 'profile_incomplete' %}
+                Add at least 3 skills to your profile and check your Skill Match to unlock your roadmap.
+              {% else %}
+                Check your Skill Match first to generate your personalized learning roadmap.
+              {% endif %}
+            </p>
+            {% if roadmap_status == 'profile_incomplete' %}
+              <a href="{{ url_for('profile.index', section='skills') }}" class="btn btn-outline-primary btn-sm px-4">
+                <i class="bi bi-plus-circle me-1"></i> Add Skills to Profile
+              </a>
+            {% else %}
+              <a href="{{ url_for('analysis.index') }}" class="btn btn-outline-primary btn-sm px-4">
+                <i class="bi bi-graph-up-arrow me-1"></i> Check Skill Match
+              </a>
+            {% endif %}
+          </div>
+
+        {% elif roadmap_status == 'all_matched' %}
+          <div class="p-4 text-center bg-success-subtle rounded-3 border border-success-subtle">
+            <i class="bi bi-trophy-fill text-success fs-1 mb-2 d-block"></i>
+            <h5 class="fw-bold text-success mb-1">100% Skill Readiness Achieved!</h5>
+            <p class="text-muted small mx-auto mb-3" style="max-width: 460px;">
+              You already have all the skills needed for your target role.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="{{ url_for('roadmap.index', view='careers') }}" class="btn btn-success btn-sm px-3">
+                <i class="bi bi-briefcase me-1"></i> Explore Recommended Roles
+              </a>
+            </div>
+          </div>
+
+        {% elif roadmap_record and roadmap_steps_preview %}
+          <div class="d-flex flex-column gap-3 mb-3">
+            {% for step in roadmap_steps_preview %}
+              <div class="p-3 bg-light rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div class="d-flex align-items-start gap-3">
+                  <div class="roadmap-step-badge flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.85rem;">
+                    {{ step.step_number }}
+                  </div>
+                  <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                      <h6 class="fw-bold text-dark mb-0">{{ step.skill_name }}</h6>
+                      <span class="badge {{ step.stage_badge_class }} small" style="font-size: 0.72rem;">
+                        {{ step.stage_title }}
+                      </span>
+                      <span class="badge bg-light text-secondary border small" style="font-size: 0.7rem;">
+                        {{ step.difficulty }}
+                      </span>
+                    </div>
+                    <p class="text-muted small mb-0" title="{{ step.short_explanation }}">
+                      {{ step.short_explanation }}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex-shrink-0 text-sm-end">
+                  {% if step.resources and step.resources|length > 0 %}
+                    <a href="{{ step.resources[0].url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm" title="Open resource in a new tab">
+                      <i class="bi bi-box-arrow-up-right me-1"></i> Resource
+                    </a>
+                  {% else %}
+                    <a href="{{ url_for('roadmap.index') }}" class="btn btn-outline-primary btn-sm">
+                      <i class="bi bi-eye"></i> Details
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center text-muted small pt-2 border-top">
+            <span>
+              Showing {{ roadmap_steps_preview|length }} of {{ overview.total_roadmap_steps }} steps
+            </span>
+            <a href="{{ url_for('roadmap.index') }}" class="fw-semibold text-primary text-decoration-none">
+              View All Steps &rarr;
+            </a>
+          </div>
+
+        {% else %}
+          <div class="p-4 text-center bg-light rounded-3 border">
+            <p class="text-muted small mb-3">No learning steps needed right now.</p>
+            <a href="{{ url_for('roadmap.index') }}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-arrow-clockwise me-1"></i> Open Roadmap
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Compact User Details Card -->
+    <div class="col-lg-4">
+      <aside class="skillsync-card p-4 bg-white border" aria-label="User details">
+        <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+          <div class="user-initials flex-shrink-0" style="width: 46px; height: 46px; font-size: 1.1rem;" aria-hidden="true">
+            {{ user.get_initials() }}
+          </div>
+          <div class="min-w-0">
+            <h5 class="fw-bold mb-0 text-dark text-truncate">{{ user.full_name }}</h5>
+            <span class="text-muted small text-truncate d-block">{{ user.email }}</span>
+          </div>
+        </div>
+
+        <ul class="list-unstyled mb-0">
+          <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted small">Education</span>
+            <span class="fw-semibold small text-dark text-end text-truncate" style="max-width: 170px;">
+              {{ profile.education_level if profile and profile.education_level else 'Not added yet' }}
+            </span>
+          </li>
+          <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted small">College</span>
+            <span class="fw-semibold small text-dark text-end text-truncate" style="max-width: 170px;">
+              {{ profile.institution if profile and profile.institution else 'Not added yet' }}
+            </span>
+          </li>
+          <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+            <span class="text-muted small">Skills</span>
+            <span class="fw-semibold small text-dark">{{ overview.extracted_skills_count }}</span>
+          </li>
+          <li class="d-flex justify-content-between align-items-center gap-2 py-2">
+            <span class="text-muted small">Joined</span>
+            <span class="fw-semibold small text-dark">
+              {{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'Not added yet' }}
+            </span>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Non-intrusive Toast Feedback for Locked Timeline Steps -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1060;">
+  <div
+    id="lockedStepToast"
+    class="toast align-items-center text-bg-dark border-0 shadow"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <div class="d-flex">
+      <div class="toast-body small d-flex align-items-center gap-2">
+        <i class="bi bi-lock-fill text-warning" aria-hidden="true"></i>
+        <span>Complete the previous step first.</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const lockedTriggers = document.querySelectorAll('.dashboard-timeline-locked-trigger');
+  const unlockedLinks = document.querySelectorAll('.dashboard-timeline-link');
+  const toastEl = document.getElementById('lockedStepToast');
+
+  const showLockedToast = () => {
+    if (!toastEl) return;
+    if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+      bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3000 }).show();
+    } else {
+      toastEl.classList.add('show');
+    }
+  };
+
+  lockedTriggers.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showLockedToast();
+    });
+  });
+
+  unlockedLinks.forEach((link) => {
+    link.addEventListener('keydown', (e) => {
+      if (e.key === ' ') {
+        e.preventDefault();
+        link.click();
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

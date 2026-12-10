@@ -1,0 +1,866 @@
+[
+  {
+    "skill_name": "Python",
+    "category": "Programming Languages",
+    "stage": 1,
+    "difficulty": "Beginner",
+    "short_explanation": "Master core Python syntax, control flow, data structures, and object-oriented paradigms essential for software and backend development.",
+    "topics": [
+      "Syntax, Data Types (Strings, Lists, Dictionaries, Sets), and Conditionals",
+      "Functions, Scoping, and Modular Code Organization",
+      "Object-Oriented Programming (Classes, Methods, Inheritance)",
+      "File Handling, Exception Handling, and Virtual Environments (venv, pip)"
+    ],
+    "resources": [
+      {
+        "title": "Official Python 3 Documentation & Tutorial",
+        "url": "https://docs.python.org/3/tutorial/",
+        "type": "Official Documentation",
+        "description": "The definitive comprehensive tutorial written by the Python core developers."
+      },
+      {
+        "title": "W3Schools Python Tutorial",
+        "url": "https://www.w3schools.com/python/",
+        "type": "Interactive Tutorial",
+        "description": "Beginner-friendly step-by-step guides with live executable examples."
+      }
+    ]
+  },
+  {
+    "skill_name": "Java",
+    "category": "Programming Languages",
+    "stage": 1,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Learn strongly-typed object-oriented programming with the Java Virtual Machine (JVM), package structures, and collections.",
+    "topics": [
+      "Primitive Data Types, Operators, and Control Statements",
+      "Object-Oriented Design (Polymorphism, Abstraction, Encapsulation)",
+      "Java Collections Framework (ArrayList, HashMap, HashSet)",
+      "Exception Handling, Generics, and File I/O Streams"
+    ],
+    "resources": [
+      {
+        "title": "Oracle Dev.Java Tutorials",
+        "url": "https://dev.java/learn/",
+        "type": "Official Documentation",
+        "description": "Official modern guide to learning Java directly from Oracle."
+      },
+      {
+        "title": "W3Schools Java Tutorial",
+        "url": "https://www.w3schools.com/java/",
+        "type": "Interactive Tutorial",
+        "description": "Structured modules covering Java fundamentals with code exercises."
+      }
+    ]
+  },
+  {
+    "skill_name": "C++",
+    "category": "Programming Languages",
+    "stage": 1,
+    "difficulty": "Intermediate",
+    "short_explanation": "Understand memory management, pointers, references, and the Standard Template Library (STL) for high-performance computing.",
+    "topics": [
+      "Basic Syntax, Pointers, Dynamic Memory Allocation, and References",
+      "Classes, Constructors, Destructors, and Operator Overloading",
+      "Standard Template Library (Vectors, Sets, Maps, Iterators)",
+      "Templates, Namespaces, and Modern C++ Best Practices"
+    ],
+    "resources": [
+      {
+        "title": "cppreference.com Reference",
+        "url": "https://en.cppreference.com/w/cpp",
+        "type": "Official Documentation",
+        "description": "Complete and authoritative standard library reference."
+      },
+      {
+        "title": "LearnCpp.com Comprehensive Course",
+        "url": "https://www.learncpp.com/",
+        "type": "Comprehensive Guide",
+        "description": "Top-tier free educational guide walking through C++ from basics to advanced."
+      }
+    ]
+  },
+  {
+    "skill_name": "JavaScript",
+    "category": "Programming Languages",
+    "stage": 1,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Master the primary language of the web, including ES6+ syntax, asynchronous programming, and DOM manipulation.",
+    "topics": [
+      "ES6+ Variables (let/const), Arrow Functions, and Destructuring",
+      "Asynchronous JavaScript (Promises, async/await, Fetch API)",
+      "DOM Manipulation, Event Handling, and Web Storage",
+      "Scope, Closures, Prototypes, and Module Exports"
+    ],
+    "resources": [
+      {
+        "title": "MDN Web Docs - JavaScript Guide",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript",
+        "type": "Official Documentation",
+        "description": "Mozilla Developer Network's industry-standard JavaScript curriculum."
+      },
+      {
+        "title": "The Modern JavaScript Tutorial",
+        "url": "https://javascript.info/",
+        "type": "Comprehensive Guide",
+        "description": "Clear and detailed walkthrough from fundamentals to advanced browser patterns."
+      }
+    ]
+  },
+  {
+    "skill_name": "TypeScript",
+    "category": "Programming Languages",
+    "stage": 2,
+    "difficulty": "Intermediate",
+    "short_explanation": "Add static type-checking and rich tooling on top of JavaScript for enterprise-scale web application development.",
+    "topics": [
+      "Static Typing, Primitive Types, and Type Annotations",
+      "Interfaces, Type Aliases, and Union Types",
+      "Generics, Enums, and Utility Types",
+      "TypeScript Compiler (tsc) and tsconfig Configuration"
+    ],
+    "resources": [
+      {
+        "title": "Official TypeScript Handbook",
+        "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+        "type": "Official Documentation",
+        "description": "Official guide explaining TypeScript's typing system and features."
+      },
+      {
+        "title": "W3Schools TypeScript Tutorial",
+        "url": "https://www.w3schools.com/typescript/",
+        "type": "Interactive Tutorial",
+        "description": "Concise overview of TypeScript features and type definitions."
+      }
+    ]
+  },
+  {
+    "skill_name": "HTML5",
+    "category": "Web Technologies",
+    "stage": 1,
+    "difficulty": "Beginner",
+    "short_explanation": "Learn semantic document structuring, accessibility standards, forms, and modern HTML5 multimedia elements.",
+    "topics": [
+      "Document Structure, Metadata, and Semantic Tags (header, nav, main, section)",
+      "HTML5 Forms, Input Validation, and Attributes",
+      "Media Elements (audio, video, canvas, svg)",
+      "Accessibility (a11y), ARIA landmarks, and SEO best practices"
+    ],
+    "resources": [
+      {
+        "title": "MDN Web Docs - Structuring the Web with HTML",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/HTML",
+        "type": "Official Documentation",
+        "description": "Authoritative MDN guide on writing modern, accessible HTML."
+      },
+      {
+        "title": "W3Schools HTML5 Tutorial",
+        "url": "https://www.w3schools.com/html/",
+        "type": "Interactive Tutorial",
+        "description": "Quick reference and interactive exercises for all HTML elements."
+      }
+    ]
+  },
+  {
+    "skill_name": "CSS3",
+    "category": "Web Technologies",
+    "stage": 1,
+    "difficulty": "Beginner",
+    "short_explanation": "Style responsive, mobile-first web pages using the CSS box model, Flexbox, Grid layout, and transition effects.",
+    "topics": [
+      "CSS Selectors, Specificity, Inheritance, and the Box Model",
+      "Flexbox for 1-Dimensional Dynamic Layouts",
+      "CSS Grid for 2-Dimensional Page Layouts",
+      "Media Queries, Responsive Units (rem, em, vh, vw), and Transitions"
+    ],
+    "resources": [
+      {
+        "title": "MDN Web Docs - Learn CSS",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/CSS",
+        "type": "Official Documentation",
+        "description": "Complete reference on styling web applications responsively."
+      },
+      {
+        "title": "CSS-Tricks Guide to Flexbox",
+        "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/",
+        "type": "Visual Reference",
+        "description": "Widely acclaimed visual reference guide for modern Flexbox layout."
+      }
+    ]
+  },
+  {
+    "skill_name": "Flask",
+    "category": "Web Frameworks",
+    "stage": 2,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Build lightweight, modular Python web applications, REST APIs, and database-driven dynamic services.",
+    "topics": [
+      "Routing, Request/Response Lifecycle, and URL Building",
+      "Jinja2 Template Engine, Filters, and Layout Inheritance",
+      "Flask Application Factory, Blueprints, and Modular Architecture",
+      "Database Integration with Flask-SQLAlchemy and Form Validation"
+    ],
+    "resources": [
+      {
+        "title": "Official Flask Tutorial & Documentation",
+        "url": "https://flask.palletsprojects.com/en/stable/tutorial/",
+        "type": "Official Documentation",
+        "description": "The official Flask tutorial walking through building a modular application."
+      },
+      {
+        "title": "Real Python Flask Guides",
+        "url": "https://realpython.com/tutorials/flask/",
+        "type": "Practical Guide",
+        "description": "High-quality, hands-on articles on building production Flask apps."
+      }
+    ]
+  },
+  {
+    "skill_name": "Django",
+    "category": "Web Frameworks",
+    "stage": 2,
+    "difficulty": "Intermediate",
+    "short_explanation": "Build batteries-included, scalable web applications with Django's ORM, auth system, admin dashboard, and view controllers.",
+    "topics": [
+      "MVT Architecture (Models, Views, Templates)",
+      "Django ORM, Migrations, and Model Relationships",
+      "Authentication, Permissions, and the Built-in Admin Interface",
+      "Django REST Framework (DRF) Serializers and ViewSets"
+    ],
+    "resources": [
+      {
+        "title": "Official Django Tutorial",
+        "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+        "type": "Official Documentation",
+        "description": "Step-by-step introduction from the official Django documentation."
+      },
+      {
+        "title": "MDN Web Docs - Django Web Framework",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Django",
+        "type": "Comprehensive Guide",
+        "description": "In-depth module walking through building a local library web application."
+      }
+    ]
+  },
+  {
+    "skill_name": "React",
+    "category": "Frontend Libraries",
+    "stage": 2,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Build interactive single-page applications with declarative component hierarchies, JSX, state, and hooks.",
+    "topics": [
+      "JSX Syntax, Component Architecture, and Props Passing",
+      "State Management with useState, useEffect, and Custom Hooks",
+      "Handling Events, Conditional Rendering, and List Mapping",
+      "Client-side Routing and REST API Data Fetching"
+    ],
+    "resources": [
+      {
+        "title": "Official React Documentation (react.dev)",
+        "url": "https://react.dev/learn",
+        "type": "Official Documentation",
+        "description": "Modern interactive React guide emphasizing functional components and hooks."
+      },
+      {
+        "title": "MDN React Getting Started Tutorial",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/Tools_and_testing/Client-side_JavaScript_frameworks/React_getting_started",
+        "type": "Comprehensive Guide",
+        "description": "Practical hands-on guide to building a React web app from scratch."
+      }
+    ]
+  },
+  {
+    "skill_name": "Bootstrap",
+    "category": "CSS Frameworks",
+    "stage": 2,
+    "difficulty": "Beginner",
+    "short_explanation": "Quickly create clean, responsive user interfaces using Bootstrap 5's 12-column grid system and pre-styled UI components.",
+    "topics": [
+      "Grid System (Containers, Rows, Columns, Breakpoints)",
+      "Utility Classes (Spacing, Flexbox, Typography, Colors)",
+      "Components (Navbars, Cards, Modals, Badges, Buttons, Forms)",
+      "Bootstrap Icons Integration and Responsive Customization"
+    ],
+    "resources": [
+      {
+        "title": "Official Bootstrap 5.3 Documentation",
+        "url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+        "type": "Official Documentation",
+        "description": "Complete component documentation and live interactive examples."
+      },
+      {
+        "title": "W3Schools Bootstrap 5 Tutorial",
+        "url": "https://www.w3schools.com/bootstrap5/",
+        "type": "Interactive Tutorial",
+        "description": "Simple practical examples covering all core Bootstrap classes."
+      }
+    ]
+  },
+  {
+    "skill_name": "Node.js",
+    "category": "Backend Runtimes",
+    "stage": 2,
+    "difficulty": "Intermediate",
+    "short_explanation": "Execute JavaScript outside the browser using Node.js event-driven, non-blocking I/O model for server-side engineering.",
+    "topics": [
+      "Node.js Event Loop, Callbacks, and Non-blocking I/O",
+      "Core Modules (fs, path, http, os, events)",
+      "NPM Package Ecosystem and package.json Configuration",
+      "Environment Variables and Creating HTTP Servers"
+    ],
+    "resources": [
+      {
+        "title": "Official Node.js Learning Portal",
+        "url": "https://nodejs.org/en/learn",
+        "type": "Official Documentation",
+        "description": "Official guides explaining the Node.js runtime and asynchronous architecture."
+      },
+      {
+        "title": "MDN - Express / Node Introduction",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs/Introduction",
+        "type": "Comprehensive Guide",
+        "description": "Detailed explanation of server-side JavaScript concepts."
+      }
+    ]
+  },
+  {
+    "skill_name": "Express.js",
+    "category": "Backend Frameworks",
+    "stage": 2,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Develop robust RESTful APIs and web servers quickly using Express middleware and routing patterns.",
+    "topics": [
+      "Routing (GET, POST, PUT, DELETE, Route Parameters)",
+      "Middleware Architecture (Custom, Built-in, Third-Party like CORS)",
+      "Error Handling Middleware and Request Body Parsing",
+      "Database Connectivity (Mongoose, PostgreSQL, MySQL)"
+    ],
+    "resources": [
+      {
+        "title": "Official Express.js Getting Started Guide",
+        "url": "https://expressjs.com/en/starter/installing.html",
+        "type": "Official Documentation",
+        "description": "The official starting point for building apps and APIs with Express."
+      },
+      {
+        "title": "MDN - Express Web Framework Tutorial",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/Server-side/Express_Nodejs",
+        "type": "Comprehensive Guide",
+        "description": "Full end-to-end tutorial creating an inventory and management API."
+      }
+    ]
+  },
+  {
+    "skill_name": "Spring Boot",
+    "category": "Backend Frameworks",
+    "stage": 2,
+    "difficulty": "Intermediate",
+    "short_explanation": "Build production-ready, standalone enterprise microservices and REST APIs with Java and Spring Boot.",
+    "topics": [
+      "Inversion of Control (IoC) and Dependency Injection (DI)",
+      "Spring Boot Starters, Auto-configuration, and application.properties",
+      "REST Controllers, Request Mapping, and DTO Patterns",
+      "Spring Data JPA, Hibernate, and Repository Pattern"
+    ],
+    "resources": [
+      {
+        "title": "Official Spring Boot Guides",
+        "url": "https://spring.io/guides/gs/spring-boot/",
+        "type": "Official Documentation",
+        "description": "Hands-on official quickstart guide to building a RESTful service."
+      },
+      {
+        "title": "Baeldung Spring Boot Tutorials",
+        "url": "https://www.baeldung.com/spring-boot",
+        "type": "Technical Guide",
+        "description": "Highly regarded in-depth tutorials on modern Spring Boot features."
+      }
+    ]
+  },
+  {
+    "skill_name": "SQL",
+    "category": "Databases & Query Languages",
+    "stage": 3,
+    "difficulty": "Beginner",
+    "short_explanation": "Write relational database queries to extract, insert, update, filter, aggregate, and join structured data tables.",
+    "topics": [
+      "CRUD Operations (SELECT, INSERT, UPDATE, DELETE)",
+      "Filtering & Sorting (WHERE, ORDER BY, LIMIT, LIKE, BETWEEN)",
+      "Table Joins (INNER, LEFT, RIGHT, FULL OUTER) and Keys (PK/FK)",
+      "Aggregation Functions (COUNT, SUM, AVG, GROUP BY, HAVING)"
+    ],
+    "resources": [
+      {
+        "title": "W3Schools SQL Tutorial",
+        "url": "https://www.w3schools.com/sql/",
+        "type": "Interactive Tutorial",
+        "description": "Clear lessons and live query tester covering standard SQL syntax."
+      },
+      {
+        "title": "Mode Analytics SQL Tutorial",
+        "url": "https://mode.com/sql-tutorial/",
+        "type": "Practical Guide",
+        "description": "Excellent real-world analytical SQL tutorial covering data manipulation."
+      }
+    ]
+  },
+  {
+    "skill_name": "PostgreSQL",
+    "category": "Databases & Query Languages",
+    "stage": 3,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Utilize advanced features of the world's most capable open-source relational database, including JSONB and indexing.",
+    "topics": [
+      "PostgreSQL Installation, psql CLI, and Schema Creation",
+      "Data Types, Constraints (CHECK, UNIQUE, NOT NULL), and Foreign Keys",
+      "Indexes (B-tree, GIN), Query Optimization, and EXPLAIN ANALYZE",
+      "Transactions (ACID compliance, BEGIN, COMMIT, ROLLBACK)"
+    ],
+    "resources": [
+      {
+        "title": "Official PostgreSQL Documentation Tutorial",
+        "url": "https://www.postgresql.org/docs/current/tutorial.html",
+        "type": "Official Documentation",
+        "description": "Official foundational tutorial introducing SQL in PostgreSQL."
+      },
+      {
+        "title": "PostgreSQL Tutorial Portal",
+        "url": "https://www.postgresqltutorial.com/",
+        "type": "Comprehensive Guide",
+        "description": "Comprehensive tutorial covering PostgreSQL from basics to advanced queries."
+      }
+    ]
+  },
+  {
+    "skill_name": "MySQL",
+    "category": "Databases & Query Languages",
+    "stage": 3,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Design relational database schemas, write optimized queries, and manage relational storage engines in MySQL.",
+    "topics": [
+      "Relational Schema Design and Normalization (1NF, 2NF, 3NF)",
+      "Data Manipulation and Complex Joins in MySQL",
+      "Storage Engines (InnoDB vs MyISAM) and Transactions",
+      "Indexes, User Grants, and Database Backup/Restore"
+    ],
+    "resources": [
+      {
+        "title": "Official MySQL Reference Tutorial",
+        "url": "https://dev.mysql.com/doc/refman/8.0/en/tutorial.html",
+        "type": "Official Documentation",
+        "description": "Official step-by-step introduction to connecting and querying MySQL."
+      },
+      {
+        "title": "MySQL Tutorial by MySQLTutorial.org",
+        "url": "https://www.mysqltutorial.org/",
+        "type": "Comprehensive Guide",
+        "description": "Practical guides covering basic queries, joins, and stored procedures."
+      }
+    ]
+  },
+  {
+    "skill_name": "SQLite",
+    "category": "Databases & Query Languages",
+    "stage": 3,
+    "difficulty": "Beginner",
+    "short_explanation": "Learn serverless, zero-configuration relational database management ideal for local apps, embedded devices, and prototypes.",
+    "topics": [
+      "SQLite Architecture and File-based Storage Mechanics",
+      "Dynamic Typing and Storage Classes in SQLite",
+      "SQLite CLI, Dot-Commands (.schema, .tables), and Transactions",
+      "Integration with Python sqlite3 and SQLAlchemy Engines"
+    ],
+    "resources": [
+      {
+        "title": "Official SQLite Quick Start",
+        "url": "https://www.sqlite.org/quickstart.html",
+        "type": "Official Documentation",
+        "description": "Official guide to compiling, configuring, and using SQLite."
+      },
+      {
+        "title": "SQLite Tutorial Guide",
+        "url": "https://www.sqlitetutorial.net/",
+        "type": "Comprehensive Guide",
+        "description": "Practical tutorial for mastering SQLite database operations."
+      }
+    ]
+  },
+  {
+    "skill_name": "MongoDB",
+    "category": "Databases & Query Languages",
+    "stage": 3,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Model and query schemaless JSON/BSON documents in a popular NoSQL database for flexible data storage.",
+    "topics": [
+      "Document Database Concepts (Collections vs Tables, Documents vs Rows)",
+      "CRUD Operations via mongosh (insertOne, find, updateMany, deleteOne)",
+      "Aggregation Pipeline ($match, $group, $sort, $project)",
+      "Indexing Strategies and Data Modeling (Embedding vs Referencing)"
+    ],
+    "resources": [
+      {
+        "title": "Official MongoDB Getting Started Guide",
+        "url": "https://www.mongodb.com/docs/manual/tutorial/getting-started/",
+        "type": "Official Documentation",
+        "description": "Official documentation for installing, configuring, and querying MongoDB."
+      },
+      {
+        "title": "W3Schools MongoDB Tutorial",
+        "url": "https://www.w3schools.com/mongodb/",
+        "type": "Interactive Tutorial",
+        "description": "Clear introductory lessons on NoSQL operations."
+      }
+    ]
+  },
+  {
+    "skill_name": "Git",
+    "category": "DevOps & Tools",
+    "stage": 1,
+    "difficulty": "Beginner",
+    "short_explanation": "Track code changes, manage branch workflows, collaborate with peers, and maintain version history.",
+    "topics": [
+      "Version Control Basics (git init, status, add, commit, diff)",
+      "Branching and Merging (git branch, checkout, switch, merge)",
+      "Remote Repositories (git remote, push, pull, fetch, clone)",
+      "Resolving Merge Conflicts, Stashing, and .gitignore Patterns"
+    ],
+    "resources": [
+      {
+        "title": "Pro Git Book (Official)",
+        "url": "https://git-scm.com/book/en/v2",
+        "type": "Official Documentation",
+        "description": "The complete, authoritative book on Git written by Scott Chacon and Ben Straub."
+      },
+      {
+        "title": "Atlassian Git Tutorials",
+        "url": "https://www.atlassian.com/git/tutorials",
+        "type": "Visual Reference",
+        "description": "Clear visual guides explaining branch workflows and collaboration."
+      }
+    ]
+  },
+  {
+    "skill_name": "Docker",
+    "category": "DevOps & Tools",
+    "stage": 4,
+    "difficulty": "Intermediate",
+    "short_explanation": "Containerize software applications to ensure predictable execution across development, staging, and production environments.",
+    "topics": [
+      "Containers vs Virtual Machines and the Docker Architecture",
+      "Writing efficient Dockerfiles (FROM, WORKDIR, COPY, RUN, CMD)",
+      "Building and Running Images (docker build, docker run, docker ps)",
+      "Multi-container Orchestration with Docker Compose (docker-compose.yml)"
+    ],
+    "resources": [
+      {
+        "title": "Official Docker Getting Started Guide",
+        "url": "https://docs.docker.com/get-started/",
+        "type": "Official Documentation",
+        "description": "The official orientation guide covering containers, images, and registries."
+      },
+      {
+        "title": "Docker Curriculum for Beginners",
+        "url": "https://docker-curriculum.com/",
+        "type": "Comprehensive Guide",
+        "description": "Comprehensive tutorial introducing Docker containerization from the ground up."
+      }
+    ]
+  },
+  {
+    "skill_name": "Kubernetes",
+    "category": "DevOps & Tools",
+    "stage": 4,
+    "difficulty": "Intermediate to Advanced",
+    "short_explanation": "Orchestrate, scale, and manage containerized microservices across clustered infrastructure.",
+    "topics": [
+      "Core Concepts: Pods, Services, Deployments, and Namespaces",
+      "Writing Kubernetes YAML Manifests and kubectl CLI commands",
+      "Service Discovery, Ingress Controllers, and Load Balancing",
+      "ConfigMaps, Secrets, and Persistent Volumes"
+    ],
+    "resources": [
+      {
+        "title": "Official Kubernetes Basics Tutorial",
+        "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+        "type": "Official Documentation",
+        "description": "Interactive online tutorials walking through deploying a containerized app."
+      },
+      {
+        "title": "Kubernetes Concepts Documentation",
+        "url": "https://kubernetes.io/docs/concepts/",
+        "type": "Official Documentation",
+        "description": "Deep dive into the architectural building blocks of Kubernetes clusters."
+      }
+    ]
+  },
+  {
+    "skill_name": "Linux",
+    "category": "DevOps & Tools",
+    "stage": 1,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Navigate and administer Unix-like operating systems using command-line shell utilities, permissions, and processes.",
+    "topics": [
+      "Command Line Navigation (cd, ls, pwd, mkdir, rm, cp, mv)",
+      "File Permissions (chmod, chown) and User Management",
+      "Process Management (ps, top, kill, systemctl) and Environment Variables",
+      "Shell Scripting Basics (Bash, pipes, grep, redirects)"
+    ],
+    "resources": [
+      {
+        "title": "Ubuntu Command Line for Beginners",
+        "url": "https://ubuntu.com/tutorials/command-line-for-beginners",
+        "type": "Official Tutorial",
+        "description": "Official beginner guide to terminal commands and filesystem navigation."
+      },
+      {
+        "title": "Linux Journey Tutorial Portal",
+        "url": "https://linuxjourney.com/",
+        "type": "Comprehensive Guide",
+        "description": "Beautifully structured modules covering grass-roots Linux system administration."
+      }
+    ]
+  },
+  {
+    "skill_name": "AWS",
+    "category": "Cloud & Infrastructure",
+    "stage": 4,
+    "difficulty": "Intermediate",
+    "short_explanation": "Deploy and manage resilient cloud infrastructure with Amazon Web Services foundational cloud computing primitives.",
+    "topics": [
+      "Cloud Fundamentals: Regions, Availability Zones, and Shared Responsibility",
+      "Compute: Amazon EC2 instances and AWS Lambda serverless functions",
+      "Storage: Amazon S3 buckets, permissions, and lifecycle rules",
+      "Security: Identity and Access Management (IAM) users, roles, and policies"
+    ],
+    "resources": [
+      {
+        "title": "Official AWS Getting Started Resource Center",
+        "url": "https://aws.amazon.com/getting-started/",
+        "type": "Official Documentation",
+        "description": "Tutorials and step-by-step projects created by AWS cloud architects."
+      },
+      {
+        "title": "AWS Cloud Practitioner Essentials",
+        "url": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/",
+        "type": "Free Course",
+        "description": "Free official introductory digital course explaining fundamental AWS cloud services."
+      }
+    ]
+  },
+  {
+    "skill_name": "REST API",
+    "category": "Software Engineering",
+    "stage": 2,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Design and consume stateless HTTP web services following Representational State Transfer architectural principles.",
+    "topics": [
+      "HTTP Methods (GET, POST, PUT, PATCH, DELETE) and Status Codes",
+      "Statelessness, Uniform Resource Identifiers (URIs), and JSON Payloads",
+      "Authentication Patterns (API Keys, Bearer Tokens, JWT)",
+      "API Documentation and Interactive Testing with Postman/Swagger"
+    ],
+    "resources": [
+      {
+        "title": "MDN Web Docs - REST Architecture Glossary",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/REST",
+        "type": "Official Documentation",
+        "description": "Clear conceptual overview of REST constraints and principles."
+      },
+      {
+        "title": "RESTful API Tutorial",
+        "url": "https://restfulapi.net/",
+        "type": "Comprehensive Guide",
+        "description": "In-depth guide covering REST architecture, best practices, and status codes."
+      }
+    ]
+  },
+  {
+    "skill_name": "Data Structures",
+    "category": "Computer Science Core",
+    "stage": 1,
+    "difficulty": "Intermediate",
+    "short_explanation": "Organize data in memory efficiently using appropriate structures like lists, stacks, queues, trees, and hash tables.",
+    "topics": [
+      "Arrays, Dynamic Lists, and String Manipulation",
+      "Linear Structures: Stacks, Queues, and Linked Lists",
+      "Hash Tables (Hashing, Collisions, Time Complexity O(1))",
+      "Trees (Binary Search Trees, Traversal) and Graphs basics"
+    ],
+    "resources": [
+      {
+        "title": "GeeksforGeeks Data Structures Guide",
+        "url": "https://www.geeksforgeeks.org/data-structures/",
+        "type": "Comprehensive Guide",
+        "description": "Well-organized reference on implementation, traversal, and complexity."
+      },
+      {
+        "title": "LeetCode Explore: Arrays & Strings",
+        "url": "https://leetcode.com/explore/",
+        "type": "Interactive Tutorial",
+        "description": "Curated problems and interactive explanations for core data structures."
+      }
+    ]
+  },
+  {
+    "skill_name": "Object-Oriented Programming (OOP)",
+    "category": "Computer Science Core",
+    "stage": 1,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Structure software using classes, objects, encapsulation, abstraction, inheritance, and polymorphism.",
+    "topics": [
+      "The Four Pillars: Encapsulation, Abstraction, Inheritance, and Polymorphism",
+      "Class Design, Constructors, Methods, and Attributes",
+      "Interfaces and Abstract Classes vs Concrete Implementations",
+      "SOLID Design Principles and Clean Code Practices"
+    ],
+    "resources": [
+      {
+        "title": "MDN Web Docs - Object-Oriented Programming Concepts",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Objects/Object-oriented_programming",
+        "type": "Official Documentation",
+        "description": "Clear architectural explanation of object-oriented concepts and design patterns."
+      },
+      {
+        "title": "GeeksforGeeks OOPs Concepts",
+        "url": "https://www.geeksforgeeks.org/object-oriented-programming-oops-concept-in-java/",
+        "type": "Comprehensive Guide",
+        "description": "Comprehensive tutorial covering OOP principles with real-world analogies."
+      }
+    ]
+  },
+  {
+    "skill_name": "Problem Solving",
+    "category": "Computer Science Core",
+    "stage": 1,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Decompose complex computational requirements into logical steps, evaluate edge cases, and design efficient algorithms.",
+    "topics": [
+      "Problem Decomposition and Pseudocode Formulation",
+      "Time and Space Complexity Analysis (Big O Notation)",
+      "Common Algorithmic Patterns (Two Pointers, Sliding Window, Frequency Counters)",
+      "Edge Case Handling, Boundary Conditions, and Testing Strategies"
+    ],
+    "resources": [
+      {
+        "title": "LeetCode Problem Solving Explorer",
+        "url": "https://leetcode.com/explore/",
+        "type": "Interactive Tutorial",
+        "description": "Guided tracks for developing systematic analytical problem-solving skills."
+      },
+      {
+        "title": "HackerRank Problem Solving Track",
+        "url": "https://www.hackerrank.com/domains/algorithms",
+        "type": "Interactive Exercises",
+        "description": "Beginner-friendly challenges testing basic algorithmic thinking and logic."
+      }
+    ]
+  },
+  {
+    "skill_name": "Pandas",
+    "category": "Data & Analytics",
+    "stage": 2,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Perform high-performance data manipulation, cleaning, aggregation, and tabular analysis in Python.",
+    "topics": [
+      "Series and DataFrame Data Structures",
+      "Data Cleaning: Missing Values, Dropping Duplicates, and Type Casting",
+      "Filtering, Sorting, Slicing, and Indexing DataFrames",
+      "GroupBy Operations, Merging, Joining, and Statistical Summaries"
+    ],
+    "resources": [
+      {
+        "title": "Official Pandas Getting Started Guide",
+        "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+        "type": "Official Documentation",
+        "description": "Official quickstart guide on reading, writing, and analyzing tabular datasets."
+      },
+      {
+        "title": "W3Schools Pandas Tutorial",
+        "url": "https://www.w3schools.com/python/pandas/default.asp",
+        "type": "Interactive Tutorial",
+        "description": "Beginner-friendly introductory guide to working with Pandas DataFrames."
+      }
+    ]
+  },
+  {
+    "skill_name": "NumPy",
+    "category": "Data & Analytics",
+    "stage": 2,
+    "difficulty": "Beginner to Intermediate",
+    "short_explanation": "Compute numerical calculations, multi-dimensional array operations, linear algebra, and vector math in Python.",
+    "topics": [
+      "N-dimensional Arrays (ndarray), Shapes, and Data Types",
+      "Array Creation, Indexing, Slicing, and Reshaping",
+      "Vectorized Operations, Element-wise Math, and Universal Functions",
+      "Broadcasting Rules, Matrix Multiplication, and Linear Algebra"
+    ],
+    "resources": [
+      {
+        "title": "NumPy Absolute Beginner's Guide",
+        "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+        "type": "Official Documentation",
+        "description": "The official beginner tutorial introducing ndarrays and vectorized operations."
+      },
+      {
+        "title": "W3Schools NumPy Tutorial",
+        "url": "https://www.w3schools.com/python/numpy/default.asp",
+        "type": "Interactive Tutorial",
+        "description": "Hands-on reference with live editable code snippets."
+      }
+    ]
+  },
+  {
+    "skill_name": "Machine Learning",
+    "category": "AI & Machine Learning",
+    "stage": 3,
+    "difficulty": "Intermediate",
+    "short_explanation": "Train, evaluate, and tune predictive models on structured data using supervised and unsupervised algorithms.",
+    "topics": [
+      "Supervised vs Unsupervised Learning Paradigms",
+      "Data Preprocessing, Feature Scaling, and Train/Test Splitting",
+      "Algorithms: Linear/Logistic Regression, Decision Trees, Random Forests",
+      "Model Evaluation Metrics: Accuracy, Precision, Recall, F1-Score, ROC-AUC"
+    ],
+    "resources": [
+      {
+        "title": "Official Scikit-Learn Tutorials",
+        "url": "https://scikit-learn.org/stable/tutorial/index.html",
+        "type": "Official Documentation",
+        "description": "The premier guide to machine learning in Python with real datasets."
+      },
+      {
+        "title": "Google Machine Learning Crash Course",
+        "url": "https://developers.google.com/machine-learning/crash-course",
+        "type": "Free Course",
+        "description": "Google's fast-paced, practical introduction to machine learning fundamentals."
+      }
+    ]
+  },
+  {
+    "skill_name": "Deep Learning",
+    "category": "AI & Machine Learning",
+    "stage": 4,
+    "difficulty": "Advanced",
+    "short_explanation": "Construct and train artificial neural networks, convolutional networks, and deep models for complex pattern recognition.",
+    "topics": [
+      "Artificial Neural Networks (Perceptrons, Activation Functions, Backpropagation)",
+      "Loss Functions, Optimizers (SGD, Adam), and Gradient Descent",
+      "Convolutional Neural Networks (CNNs) for Image Data",
+      "Regularization: Dropout, Batch Normalization, and Early Stopping"
+    ],
+    "resources": [
+      {
+        "title": "Official TensorFlow Tutorials",
+        "url": "https://www.tensorflow.org/tutorials",
+        "type": "Official Documentation",
+        "description": "Official guides from Google demonstrating deep learning workflows."
+      },
+      {
+        "title": "Official PyTorch Tutorials",
+        "url": "https://pytorch.org/tutorials/",
+        "type": "Official Documentation",
+        "description": "Official tutorials introducing tensor operations and neural network training."
+      }
+    ]
+  }
+]

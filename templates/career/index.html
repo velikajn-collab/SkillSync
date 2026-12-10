@@ -1,0 +1,777 @@
+{% extends 'base.html' %}
+
+{% block title %}Choose Your Target Role &mdash; SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1 small">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}" class="text-decoration-none text-muted">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Step 2: Target Role</li>
+      </ol>
+    </nav>
+    <h2 class="fw-bold mb-1 text-dark">Choose Your Target Role</h2>
+    <p class="text-muted small mb-0">Pick a career role below, or paste or upload a job description to see what skills it needs.</p>
+  </div>
+
+  {% set current_step = 2 %}
+  {% include 'components/stepper.html' %}
+
+  <!-- Active Target Card (Displayed once per page) -->
+  {% if active_target %}
+    <div class="skillsync-card p-4 mb-4 border-primary border-opacity-25 bg-white shadow-sm">
+      <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 pb-3 border-bottom mb-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="badge bg-success-subtle text-success border border-success-subtle small fw-bold">
+              <i class="bi bi-check-circle-fill me-1"></i> Active Target
+            </span>
+            {% if active_target.source_type == 'predefined' %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">
+                <i class="bi bi-bookmark-check me-1"></i> Standard role
+              </span>
+            {% elif active_target.source_type == 'uploaded_file' %}
+              <span class="badge bg-info-subtle text-info border border-info-subtle small">
+                <i class="bi bi-file-earmark-text me-1"></i> Uploaded file ({{ active_target.original_filename }})
+              </span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small">
+                <i class="bi bi-clipboard-data me-1"></i> Pasted text
+              </span>
+            {% endif %}
+          </div>
+          <h3 class="fw-bold text-dark mb-1">{{ active_target.role_title }}</h3>
+          {% if active_target.company and active_target.company != 'Industry Standard Benchmark' %}
+            <div class="text-muted small"><i class="bi bi-building me-1"></i> {{ active_target.company }}</div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap" id="targetTopActions">
+          <a href="{{ url_for('career.index', edit_skills=1) }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-pencil-square me-1"></i> Edit Required Skills
+          </a>
+          <button
+            type="button"
+            class="btn btn-outline-danger btn-sm"
+            id="changeTargetRoleBtn"
+            data-bs-toggle="modal"
+            data-bs-target="#changeTargetRoleModal"
+          >
+            <i class="bi bi-arrow-repeat me-1"></i> Change target role
+          </button>
+        </div>
+      </div>
+
+      <!-- Required Skills List -->
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="text-muted small fw-semibold text-uppercase" style="letter-spacing: 0.05em;">
+            Required Skills ({{ active_target.get_required_skills_list()|length }})
+          </span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for skill in active_target.get_required_skills_list() %}
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-medium rounded-pill">
+              {{ skill }}
+            </span>
+          {% else %}
+            <span class="text-muted small fst-italic">No required skills added yet. Click "Edit Required Skills" to add them.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <!-- Empty State -->
+    <div class="skillsync-card p-4 mb-4 bg-light border text-center">
+      <div class="stat-icon-wrapper stat-icon-sky mx-auto mb-3" style="width: 54px; height: 54px; font-size: 1.5rem;">
+        <i class="bi bi-compass"></i>
+      </div>
+      <h5 class="fw-bold text-dark mb-2">No Target Role Selected</h5>
+      <p class="text-muted small mx-auto mb-0" style="max-width: 540px;">
+        Pick one of the roles below, or paste or upload a job description to see how well your skills match.
+      </p>
+    </div>
+  {% endif %}
+
+  <!-- Interactive Skill Review / Edit Section -->
+  {% if pending_jd %}
+    <div class="skillsync-card p-4 mb-4 border-warning shadow-sm" id="skillsReviewBox">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h5 class="fw-bold mb-0 text-warning-emphasis">
+          <i class="bi bi-magic me-2 text-warning"></i> Review Required Skills
+        </h5>
+        <span class="badge bg-warning text-dark">{{ pending_skills|length }} Skills</span>
+      </div>
+      <p class="text-muted small mb-3">
+        Check the skills needed for this role. Remove anything unnecessary or add skills that are missing.
+      </p>
+
+      <form action="{{ url_for('career.sync_skills') }}" method="POST" id="syncJdSkillsForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="jd_id" value="{{ pending_jd.id }}">
+        <input type="hidden" name="approved_skills" id="approvedJdSkillsHidden" value="">
+        <input type="hidden" name="action" id="jdSyncActionInput" value="save">
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-7">
+            <label for="review_role_title" class="form-label">Role Title</label>
+            <input type="text" class="form-control form-control-sm" id="review_role_title" name="role_title" value="{{ pending_jd.role_title }}" required>
+          </div>
+          <div class="col-md-5">
+            <label for="review_company" class="form-label">Company (Optional)</label>
+            <input type="text" class="form-control form-control-sm" id="review_company" name="company" value="{{ pending_jd.company or '' }}" placeholder="e.g. Google, Campus Drive, LinkedIn">
+          </div>
+        </div>
+
+        <label class="form-label">Required Skills</label>
+        <div class="p-3 bg-light rounded-3 border mb-3" style="min-height: 85px;">
+          <div class="d-flex flex-wrap gap-2" id="reviewJdSkillsContainer">
+            {% for skill in pending_skills %}
+              <span class="badge bg-white text-dark border px-2 py-2 d-inline-flex align-items-center gap-1 shadow-sm review-jd-skill-tag" data-skill="{{ skill }}">
+                <span>{{ skill }}</span>
+                <button type="button" class="btn-close btn-close-sm remove-jd-skill-btn" aria-label="Remove {{ skill }}" style="font-size: 0.65rem;"></button>
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="input-group mb-3">
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            id="addJdSkillInput"
+            placeholder="Add another required skill (e.g. Docker, Python, SQL)..."
+            list="taxonomyDatalist"
+          >
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="addJdSkillBtn">
+            <i class="bi bi-plus-lg"></i> Add Skill
+          </button>
+        </div>
+
+        <div class="d-flex justify-content-end flex-wrap gap-2">
+          <a href="{{ url_for('career.index') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+          <button type="button" class="btn btn-outline-primary btn-sm px-3" id="saveJdSkillsBtn">
+            <i class="bi bi-check2-circle me-1"></i> Save Required Skills
+          </button>
+          <button type="button" class="btn btn-primary-gradient btn-sm px-4" id="saveAndContinueJdBtn">
+            Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+
+  <!-- Selection Mode Tabs (2 Tabs: Career Roles & Job Description) -->
+  {% set current_tab = active_tab|default('predefined') %}
+  <div class="skillsync-card p-4 mb-4">
+    <ul class="nav nav-pills nav-fill mb-4 career-mode-tabs" id="careerModeTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if current_tab == 'predefined' %}active{% endif %} fw-semibold" id="tab-predefined-roles" data-bs-toggle="pill" data-bs-target="#content-predefined" type="button" role="tab" aria-controls="content-predefined" aria-selected="{{ 'true' if current_tab == 'predefined' else 'false' }}">
+          <i class="bi bi-grid-3x3-gap-fill me-2"></i> Career Roles
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link {% if current_tab == 'jd' %}active{% endif %} fw-semibold" id="tab-job-description" data-bs-toggle="pill" data-bs-target="#content-jd" type="button" role="tab" aria-controls="content-jd" aria-selected="{{ 'true' if current_tab == 'jd' else 'false' }}">
+          <i class="bi bi-file-earmark-text-fill me-2"></i> Job Description
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="careerModeTabContent">
+
+      <!-- Tab 1: Predefined Career Roles -->
+      <div class="tab-pane fade {% if current_tab == 'predefined' %}show active{% endif %}" id="content-predefined" role="tabpanel" aria-labelledby="tab-predefined-roles">
+        <div class="row g-3 align-items-center mb-4">
+          <div class="col-lg-5">
+            <div class="input-icon-group">
+              <i class="bi bi-search"></i>
+              <input type="text" class="form-control" id="roleSearchInput" placeholder="Search roles or skills (e.g. Python, Frontend, SQL)...">
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="d-flex flex-wrap gap-1 justify-content-lg-end" id="categoryFilterGroup">
+              <button type="button" class="btn btn-sm btn-primary category-filter-btn active" data-category="ALL">
+                All Roles ({{ predefined_roles|length }})
+              </button>
+              {% for cat in categories %}
+                <button type="button" class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="{{ cat }}">
+                  {{ cat }}
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3" id="rolesGrid">
+          {% for role in predefined_roles %}
+            <div class="col-md-6 col-xl-4 role-item-card" data-category="{{ role.category }}" data-title="{{ role.title|lower }}" data-skills="{{ role.required_skills|join(',')|lower }}">
+              <div class="skillsync-card p-3 h-100 d-flex flex-column justify-content-between interactive border">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="badge bg-light text-primary border small fw-semibold">{{ role.category }}</span>
+                    <span class="badge bg-secondary-subtle text-secondary small">{{ role.level }}</span>
+                  </div>
+                  <h5 class="fw-bold text-dark mb-1">{{ role.title }}</h5>
+                  <p class="text-muted small mb-3" style="font-size: 0.85rem; min-height: 40px;">
+                    {{ role.description }}
+                  </p>
+
+                  <div class="mb-3">
+                    <span class="text-muted small fw-semibold d-block mb-1" style="font-size: 0.75rem;">REQUIRED SKILLS</span>
+                    <div class="d-flex flex-wrap gap-1">
+                      {% for skill in role.required_skills %}
+                        <span class="badge bg-light text-dark border px-2 py-1 small fw-normal">{{ skill }}</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-top mt-auto">
+                  <form action="{{ url_for('career.select_predefined') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="role_id" value="{{ role.id }}">
+                    {% if active_target and active_target.role_title == role.title and active_target.source_type == 'predefined' %}
+                      <button type="button" class="btn btn-success btn-sm w-100" disabled>
+                        <i class="bi bi-check-circle-fill me-1"></i> Selected
+                      </button>
+                    {% else %}
+                      <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="bi bi-bullseye me-1"></i> Select Target Role
+                      </button>
+                    {% endif %}
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Tab 2: Combined Job Description (Paste or Upload) -->
+      <div class="tab-pane fade {% if current_tab == 'jd' %}show active{% endif %}" id="content-jd" role="tabpanel" aria-labelledby="tab-job-description">
+        <div class="row justify-content-center">
+          <div class="col-lg-9">
+
+            {% if active_target and active_target.source_type == 'uploaded_file' and active_target.original_filename %}
+              <div class="p-3 bg-light rounded-3 border mb-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" id="currentUploadedJdBox">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <i class="bi bi-file-earmark-text-fill fs-4 text-primary flex-shrink-0"></i>
+                  <div class="min-w-0">
+                    <div class="small text-muted fw-semibold text-uppercase" style="font-size: 0.7rem;">Uploaded Job Description</div>
+                    <div class="fw-bold text-dark small text-truncate" title="{{ active_target.original_filename }}">
+                      {{ active_target.original_filename }}
+                    </div>
+                    {% if active_target.file_size %}
+                      <div class="text-muted" style="font-size: 0.74rem;">{{ active_target.formatted_file_size() }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap flex-shrink-0">
+                  {% if active_target.stored_filename %}
+                    <a href="{{ url_for('career.download_jd', jd_id=active_target.id) }}" class="btn btn-outline-secondary btn-sm" title="Download uploaded job description">
+                      <i class="bi bi-download me-1"></i> Download
+                    </a>
+                  {% endif %}
+                  <form action="{{ url_for('career.remove_jd_file', jd_id=active_target.id) }}" method="POST" id="removeUploadedJdFileForm" class="d-inline" data-reset-form data-loading-text="Removing...">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm" id="removeUploadedJdFileBtn">
+                      <i class="bi bi-x-circle me-1"></i> Remove file
+                    </button>
+                  </form>
+                </div>
+              </div>
+            {% endif %}
+
+            <form action="{{ url_for('career.analyze_jd') }}" method="POST" enctype="multipart/form-data" id="analyzeJdForm" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <!-- 1. Optional role details -->
+              <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                  <label for="jd_role_title" class="form-label">Role Title <span class="text-muted fw-normal">(Optional)</span></label>
+                  <input type="text" class="form-control" id="jd_role_title" name="role_title" placeholder="e.g. Junior Python Developer, Cloud Engineer">
+                </div>
+                <div class="col-md-5">
+                  <label for="jd_company" class="form-label">Company <span class="text-muted fw-normal">(Optional)</span></label>
+                  <input type="text" class="form-control" id="jd_company" name="company" placeholder="e.g. Infosys, Campus Placement Drive">
+                </div>
+              </div>
+
+              <!-- 2. Paste job description -->
+              <div class="mb-3">
+                <label for="jd_text" class="form-label">Paste Job Description</label>
+                <div class="position-relative jd-textarea-wrapper">
+                  <button
+                    type="button"
+                    class="btn btn-link btn-sm text-decoration-none text-muted jd-clear-text-btn"
+                    id="clearPasteJdBtn"
+                    title="Clear pasted job description text"
+                  >
+                    <i class="bi bi-x-circle me-1"></i>Clear
+                  </button>
+                  <textarea
+                    class="form-control small jd-paste-textarea"
+                    id="jd_text"
+                    name="jd_text"
+                    rows="8"
+                    placeholder="Paste the job description here..."
+                  >{{ active_target.raw_text if active_target and active_target.source_type == 'pasted_text' and active_target.raw_text else '' }}</textarea>
+                </div>
+              </div>
+
+              <!-- 3. Divider -->
+              <div class="jd-or-divider my-4" role="separator" aria-label="or">
+                <span>or</span>
+              </div>
+
+              <!-- 4. Upload job description -->
+              <div class="mb-3">
+                <label for="jd_file" class="form-label">Upload Job Description</label>
+                <div class="jd-upload-dropzone" id="jdUploadDropzone">
+                  <i class="bi bi-cloud-arrow-up fs-3 text-primary d-block mb-1" aria-hidden="true"></i>
+                  <div class="fw-semibold text-dark small mb-1">Drag &amp; drop a job description file here</div>
+                  <div class="text-muted small mb-2">or</div>
+                  <label for="jd_file" class="btn btn-outline-primary btn-sm px-3 mb-1">
+                    <i class="bi bi-folder2-open me-1"></i> Browse files
+                  </label>
+                  <input
+                    type="file"
+                    class="d-none"
+                    id="jd_file"
+                    name="jd_file"
+                    accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                  >
+                  <div class="form-text small text-muted mt-2 mb-0">
+                    Accepted formats: PDF, DOCX, TXT. Up to {{ max_upload_mb or 16 }} MB.
+                  </div>
+                </div>
+
+                <div id="selectedJdFilePreview" class="mt-2 p-2 px-3 bg-light rounded-3 border d-none align-items-center justify-content-between gap-2">
+                  <div class="d-flex align-items-center gap-2 min-w-0 small">
+                    <i class="bi bi-paperclip text-primary flex-shrink-0" aria-hidden="true"></i>
+                    <span class="fw-semibold text-dark text-truncate" id="selectedJdFileName"></span>
+                  </div>
+                  <button type="button" class="btn btn-link btn-sm text-danger text-decoration-none p-0 flex-shrink-0" id="clearSelectedJdFileBtn">
+                    <i class="bi bi-x-circle me-1"></i>Remove file
+                  </button>
+                </div>
+              </div>
+
+              <!-- 5. Priority note & validation feedback -->
+              <div id="jdFilePriorityNote" class="alert alert-info py-2 px-3 small d-none mb-3" role="status">
+                <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>
+                The uploaded file will be used instead of the pasted text.
+              </div>
+
+              <div id="jdEmptyValidationAlert" class="alert alert-warning py-2 px-3 small d-none mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+                Please paste a job description or upload a PDF, DOCX, or TXT file to analyze.
+              </div>
+
+              <!-- 6. Single submit button -->
+              <div class="d-flex justify-content-end pt-1">
+                <button type="submit" class="btn btn-primary-gradient px-4 py-2 jd-analyze-submit-btn" id="analyzeJdSubmitBtn">
+                  <i class="bi bi-magic me-1"></i> Analyze &amp; Extract Required Skills
+                </button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Other Saved Target Roles -->
+  {% set other_targets = all_targets | rejectattr('is_active') | list %}
+  {% if other_targets %}
+    <div class="skillsync-card p-4">
+      <div class="mb-3">
+        <h5 class="fw-bold mb-0 text-dark">
+          <i class="bi bi-clock-history text-primary me-2"></i> Other Saved Roles ({{ other_targets|length }})
+        </h5>
+        <span class="text-muted small">Switch back to any role you saved earlier.</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col" style="font-size: 0.8rem;">ROLE TITLE</th>
+              <th scope="col" style="font-size: 0.8rem;">SOURCE</th>
+              <th scope="col" style="font-size: 0.8rem;">SKILLS</th>
+              <th scope="col" style="font-size: 0.8rem;" class="text-end">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for target in other_targets %}
+              <tr>
+                <td>
+                  <div class="fw-bold text-dark">{{ target.role_title }}</div>
+                  {% if target.company and target.company != 'Industry Standard Benchmark' %}
+                    <div class="text-muted small">{{ target.company }}</div>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if target.source_type == 'predefined' %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">Standard role</span>
+                  {% elif target.source_type == 'uploaded_file' %}
+                    <span class="badge bg-info-subtle text-info border border-info-subtle small">
+                      <i class="bi bi-file-earmark-arrow-up"></i> Uploaded file
+                    </span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle small">Pasted text</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">
+                    {{ target.get_required_skills_list()|length }} Skills
+                  </span>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1 align-items-center">
+                    <form action="{{ url_for('career.set_active', jd_id=target.id) }}" method="POST" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-outline-primary btn-sm py-1 px-2" title="Use this target role">
+                        <i class="bi bi-check-lg"></i> Select
+                      </button>
+                    </form>
+
+                    {% if target.stored_filename %}
+                      <a href="{{ url_for('career.download_jd', jd_id=target.id) }}" class="btn btn-outline-secondary btn-sm py-1 px-2" title="Download uploaded file" aria-label="Download uploaded file">
+                        <i class="bi bi-download"></i>
+                      </a>
+                    {% endif %}
+
+                    <button
+                      type="button"
+                      class="btn btn-outline-danger btn-sm py-1 px-2 delete-saved-role-btn"
+                      title="Delete saved role"
+                      aria-label="Delete saved role"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteSavedRoleModal"
+                      data-delete-url="{{ url_for('career.delete_jd', jd_id=target.id) }}"
+                      data-role-title="{{ target.role_title }}"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Step Navigation Footer -->
+  <div class="step-nav-footer mt-4">
+    <a href="{{ url_for('profile.index') }}" class="btn btn-outline-secondary px-3">
+      <i class="bi bi-arrow-left me-1"></i> Back to Step 1: Profile
+    </a>
+    {% if active_target and active_target.get_required_skills_list()|length > 0 %}
+      <a href="{{ url_for('analysis.index') }}" class="btn btn-primary-gradient px-4 py-2">
+        Continue to Step 3: Skill Match <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    {% else %}
+      <button type="button" class="btn btn-primary-gradient px-4 py-2" disabled title="Select a target role with at least 1 required skill to continue">
+        Continue to Step 3: Skill Match <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    {% endif %}
+  </div>
+
+</div>
+
+<datalist id="taxonomyDatalist">
+  {% for skill in taxonomy_skills %}
+    <option value="{{ skill }}">
+  {% endfor %}
+</datalist>
+
+{% include 'components/change_target_role_modal.html' %}
+
+<!-- Delete Saved Role Confirmation Modal -->
+<div class="modal fade" id="deleteSavedRoleModal" tabindex="-1" aria-labelledby="deleteSavedRoleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="deleteSavedRoleModalLabel">
+          <i class="bi bi-trash3-fill text-danger" aria-hidden="true"></i>
+          <span>Delete saved role?</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-secondary">
+        <p class="mb-0">
+          Are you sure you want to remove <strong id="deleteSavedRoleName">this saved role</strong> from your saved roles history?
+        </p>
+      </div>
+      <div class="modal-footer border-top bg-light">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteSavedRoleForm" action="" method="POST" class="d-inline" data-reset-form data-loading-text="Removing...">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm px-3">Yes, delete role</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  // 1. Predefined Roles Search & Category Filter
+  const searchInput = document.getElementById('roleSearchInput');
+  const categoryButtons = document.querySelectorAll('.category-filter-btn');
+  const roleCards = document.querySelectorAll('.role-item-card');
+
+  let activeCategory = 'ALL';
+  let searchTerm = '';
+
+  const filterCards = () => {
+    roleCards.forEach(card => {
+      const cardCategory = card.getAttribute('data-category');
+      const cardTitle = card.getAttribute('data-title') || '';
+      const cardSkills = card.getAttribute('data-skills') || '';
+
+      const matchesCategory = (activeCategory === 'ALL' || cardCategory === activeCategory);
+      const matchesSearch = !searchTerm || cardTitle.includes(searchTerm) || cardSkills.includes(searchTerm);
+
+      card.style.display = (matchesCategory && matchesSearch) ? '' : 'none';
+    });
+  };
+
+  if (categoryButtons) {
+    categoryButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        categoryButtons.forEach(b => {
+          b.classList.remove('btn-primary', 'active');
+          b.classList.add('btn-outline-secondary');
+        });
+        btn.classList.add('btn-primary', 'active');
+        btn.classList.remove('btn-outline-secondary');
+
+        activeCategory = btn.getAttribute('data-category');
+        filterCards();
+      });
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      filterCards();
+    });
+  }
+
+  // 2. Interactive Required Skills Review & Sync
+  const reviewContainer = document.getElementById('reviewJdSkillsContainer');
+  const addBtn = document.getElementById('addJdSkillBtn');
+  const addInput = document.getElementById('addJdSkillInput');
+  const saveBtn = document.getElementById('saveJdSkillsBtn');
+  const saveAndContinueJdBtn = document.getElementById('saveAndContinueJdBtn');
+  const jdSyncActionInput = document.getElementById('jdSyncActionInput');
+  const syncForm = document.getElementById('syncJdSkillsForm');
+  const approvedHidden = document.getElementById('approvedJdSkillsHidden');
+
+  const getReviewedSkills = () => {
+    if (!reviewContainer) return [];
+    const tags = reviewContainer.querySelectorAll('.review-jd-skill-tag');
+    return Array.from(tags).map(t => t.getAttribute('data-skill'));
+  };
+
+  if (reviewContainer) {
+    reviewContainer.addEventListener('click', (e) => {
+      if (e.target.classList.contains('remove-jd-skill-btn') || e.target.closest('.remove-jd-skill-btn')) {
+        const tag = e.target.closest('.review-jd-skill-tag');
+        if (tag) tag.remove();
+      }
+    });
+
+    const addSkill = () => {
+      const val = addInput.value.trim();
+      if (!val) return;
+      const current = getReviewedSkills();
+      if (!current.map(s => s.toLowerCase()).includes(val.toLowerCase())) {
+        const newTag = document.createElement('span');
+        newTag.className = 'badge bg-white text-dark border px-2 py-2 d-inline-flex align-items-center gap-1 shadow-sm review-jd-skill-tag';
+        newTag.setAttribute('data-skill', val);
+        const textSpan = document.createElement('span');
+        textSpan.textContent = val;
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-close btn-close-sm remove-jd-skill-btn';
+        removeBtn.setAttribute('aria-label', `Remove ${val}`);
+        removeBtn.style.fontSize = '0.65rem';
+        newTag.append(textSpan, removeBtn);
+        reviewContainer.appendChild(newTag);
+      }
+      addInput.value = '';
+    };
+
+    if (addBtn && addInput) {
+      addBtn.addEventListener('click', addSkill);
+      addInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSkill();
+        }
+      });
+    }
+
+    if (saveBtn && syncForm && approvedHidden) {
+      saveBtn.addEventListener('click', () => {
+        approvedHidden.value = JSON.stringify(getReviewedSkills());
+        if (jdSyncActionInput) jdSyncActionInput.value = 'save';
+        syncForm.submit();
+      });
+    }
+
+    if (saveAndContinueJdBtn && syncForm && approvedHidden) {
+      saveAndContinueJdBtn.addEventListener('click', () => {
+        approvedHidden.value = JSON.stringify(getReviewedSkills());
+        if (jdSyncActionInput) jdSyncActionInput.value = 'save_and_continue';
+        syncForm.submit();
+      });
+    }
+  }
+
+  // 3. Combined Job Description Form: Clear Text, Drag & Drop File Upload, Priority Note, and Single Submit
+  const analyzeJdForm = document.getElementById('analyzeJdForm');
+  const analyzeJdSubmitBtn = document.getElementById('analyzeJdSubmitBtn');
+  const clearPasteJdBtn = document.getElementById('clearPasteJdBtn');
+  const jdTextarea = document.getElementById('jd_text');
+  const jdFileInput = document.getElementById('jd_file');
+  const jdUploadDropzone = document.getElementById('jdUploadDropzone');
+  const selectedJdFilePreview = document.getElementById('selectedJdFilePreview');
+  const selectedJdFileName = document.getElementById('selectedJdFileName');
+  const clearSelectedJdFileBtn = document.getElementById('clearSelectedJdFileBtn');
+  const jdFilePriorityNote = document.getElementById('jdFilePriorityNote');
+  const jdEmptyValidationAlert = document.getElementById('jdEmptyValidationAlert');
+
+  const getSelectedJdFile = () => (jdFileInput && jdFileInput.files && jdFileInput.files[0]) ? jdFileInput.files[0] : null;
+  const hasPastedJdText = () => Boolean(jdTextarea && jdTextarea.value.trim().length > 0);
+
+  const syncJdInputState = () => {
+    const file = getSelectedJdFile();
+    const hasText = hasPastedJdText();
+
+    if (selectedJdFilePreview && selectedJdFileName) {
+      if (file) {
+        selectedJdFileName.textContent = file.name;
+        selectedJdFilePreview.classList.remove('d-none');
+        selectedJdFilePreview.classList.add('d-flex');
+      } else {
+        selectedJdFileName.textContent = '';
+        selectedJdFilePreview.classList.add('d-none');
+        selectedJdFilePreview.classList.remove('d-flex');
+      }
+    }
+
+    if (jdFilePriorityNote) {
+      jdFilePriorityNote.classList.toggle('d-none', !(file && hasText));
+    }
+
+    if (jdEmptyValidationAlert && (file || hasText)) {
+      jdEmptyValidationAlert.classList.add('d-none');
+    }
+  };
+
+  if (jdTextarea) {
+    jdTextarea.addEventListener('input', syncJdInputState);
+  }
+
+  if (clearPasteJdBtn && jdTextarea) {
+    clearPasteJdBtn.addEventListener('click', () => {
+      jdTextarea.value = '';
+      syncJdInputState();
+      jdTextarea.focus();
+    });
+  }
+
+  if (jdFileInput) {
+    jdFileInput.addEventListener('change', syncJdInputState);
+  }
+
+  if (clearSelectedJdFileBtn && jdFileInput) {
+    clearSelectedJdFileBtn.addEventListener('click', () => {
+      jdFileInput.value = '';
+      syncJdInputState();
+    });
+  }
+
+  if (jdUploadDropzone && jdFileInput) {
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      jdUploadDropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        jdUploadDropzone.classList.add('is-dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evtName) => {
+      jdUploadDropzone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        jdUploadDropzone.classList.remove('is-dragover');
+      });
+    });
+
+    jdUploadDropzone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) return;
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(files[0]);
+        jdFileInput.files = dt.files;
+      } catch (err) {
+        jdFileInput.files = files;
+      }
+      syncJdInputState();
+    });
+  }
+
+  if (analyzeJdForm && analyzeJdSubmitBtn) {
+    analyzeJdForm.addEventListener('submit', (e) => {
+      if (!getSelectedJdFile() && !hasPastedJdText()) {
+        e.preventDefault();
+        if (jdEmptyValidationAlert) jdEmptyValidationAlert.classList.remove('d-none');
+        return;
+      }
+      if (analyzeJdForm.dataset.submitting === 'true') {
+        e.preventDefault();
+        return;
+      }
+      analyzeJdForm.dataset.submitting = 'true';
+      analyzeJdSubmitBtn.disabled = true;
+      analyzeJdSubmitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Analyzing...`;
+    });
+  }
+
+  syncJdInputState();
+
+  // 6. Delete Saved Role Modal Binding
+  const deleteSavedRoleModal = document.getElementById('deleteSavedRoleModal');
+  if (deleteSavedRoleModal) {
+    deleteSavedRoleModal.addEventListener('show.bs.modal', (event) => {
+      const triggerBtn = event.relatedTarget;
+      if (!triggerBtn) return;
+      const deleteUrl = triggerBtn.getAttribute('data-delete-url') || '';
+      const roleTitle = triggerBtn.getAttribute('data-role-title') || 'this saved role';
+      const form = document.getElementById('deleteSavedRoleForm');
+      const nameEl = document.getElementById('deleteSavedRoleName');
+      if (form) form.action = deleteUrl;
+      if (nameEl) nameEl.textContent = roleTitle;
+    });
+  }
+
+});
+</script>
+{% endblock %}

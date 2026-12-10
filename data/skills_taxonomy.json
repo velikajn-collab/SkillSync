@@ -1,0 +1,217 @@
+[
+  {
+    "canonical": "Python",
+    "category": "Programming Languages",
+    "aliases": ["python", "python3", "py"]
+  },
+  {
+    "canonical": "Java",
+    "category": "Programming Languages",
+    "aliases": ["java", "core java", "j2ee"]
+  },
+  {
+    "canonical": "C++",
+    "category": "Programming Languages",
+    "aliases": ["c++", "cpp"]
+  },
+  {
+    "canonical": "C#",
+    "category": "Programming Languages",
+    "aliases": ["c#", "csharp", "c-sharp", ".net c#"]
+  },
+  {
+    "canonical": "JavaScript",
+    "category": "Programming Languages",
+    "aliases": ["javascript", "js", "ecmascript", "es6"]
+  },
+  {
+    "canonical": "TypeScript",
+    "category": "Programming Languages",
+    "aliases": ["typescript", "ts"]
+  },
+  {
+    "canonical": "PHP",
+    "category": "Programming Languages",
+    "aliases": ["php", "php7", "php8"]
+  },
+  {
+    "canonical": "SQL",
+    "category": "Databases & Query Languages",
+    "aliases": ["sql", "structured query language", "t-sql", "pl/sql"]
+  },
+  {
+    "canonical": "HTML5",
+    "category": "Web Technologies",
+    "aliases": ["html", "html5"]
+  },
+  {
+    "canonical": "CSS3",
+    "category": "Web Technologies",
+    "aliases": ["css", "css3"]
+  },
+  {
+    "canonical": "Flask",
+    "category": "Web Frameworks",
+    "aliases": ["flask", "flask-sqlalchemy"]
+  },
+  {
+    "canonical": "Django",
+    "category": "Web Frameworks",
+    "aliases": ["django", "django rest framework", "drf"]
+  },
+  {
+    "canonical": "React",
+    "category": "Frontend Libraries",
+    "aliases": ["react", "react.js", "reactjs", "react native"]
+  },
+  {
+    "canonical": "Angular",
+    "category": "Frontend Frameworks",
+    "aliases": ["angular", "angularjs", "angular 2+"]
+  },
+  {
+    "canonical": "Vue.js",
+    "category": "Frontend Frameworks",
+    "aliases": ["vue", "vue.js", "vuejs"]
+  },
+  {
+    "canonical": "Node.js",
+    "category": "Backend Runtimes",
+    "aliases": ["node", "nodejs", "node.js"]
+  },
+  {
+    "canonical": "Express.js",
+    "category": "Backend Frameworks",
+    "aliases": ["express", "express.js", "expressjs"]
+  },
+  {
+    "canonical": "Spring Boot",
+    "category": "Backend Frameworks",
+    "aliases": ["spring boot", "springboot", "spring framework"]
+  },
+  {
+    "canonical": "Bootstrap",
+    "category": "CSS Frameworks",
+    "aliases": ["bootstrap", "bootstrap 5", "bootstrap 4"]
+  },
+  {
+    "canonical": "Tailwind CSS",
+    "category": "CSS Frameworks",
+    "aliases": ["tailwind", "tailwindcss", "tailwind css"]
+  },
+  {
+    "canonical": "SQLite",
+    "category": "Databases",
+    "aliases": ["sqlite", "sqlite3"]
+  },
+  {
+    "canonical": "MySQL",
+    "category": "Databases",
+    "aliases": ["mysql"]
+  },
+  {
+    "canonical": "PostgreSQL",
+    "category": "Databases",
+    "aliases": ["postgresql", "postgres"]
+  },
+  {
+    "canonical": "MongoDB",
+    "category": "Databases",
+    "aliases": ["mongodb", "mongo"]
+  },
+  {
+    "canonical": "Redis",
+    "category": "Databases & Caching",
+    "aliases": ["redis"]
+  },
+  {
+    "canonical": "Git",
+    "category": "Version Control & Tools",
+    "aliases": ["git", "github", "gitlab", "version control"]
+  },
+  {
+    "canonical": "Docker",
+    "category": "Cloud & DevOps",
+    "aliases": ["docker", "containerization", "docker-compose"]
+  },
+  {
+    "canonical": "Kubernetes",
+    "category": "Cloud & DevOps",
+    "aliases": ["kubernetes", "k8s"]
+  },
+  {
+    "canonical": "AWS",
+    "category": "Cloud & DevOps",
+    "aliases": ["aws", "amazon web services", "ec2", "s3", "lambda"]
+  },
+  {
+    "canonical": "Microsoft Azure",
+    "category": "Cloud & DevOps",
+    "aliases": ["azure", "microsoft azure"]
+  },
+  {
+    "canonical": "Google Cloud",
+    "category": "Cloud & DevOps",
+    "aliases": ["gcp", "google cloud", "google cloud platform"]
+  },
+  {
+    "canonical": "Linux",
+    "category": "Operating Systems & Tools",
+    "aliases": ["linux", "ubuntu", "unix", "bash", "shell scripting"]
+  },
+  {
+    "canonical": "REST API",
+    "category": "Software Architecture",
+    "aliases": ["rest api", "rest apis", "restful", "restful api", "api integration", "apis"]
+  },
+  {
+    "canonical": "Postman",
+    "category": "Developer Tools",
+    "aliases": ["postman", "api testing"]
+  },
+  {
+    "canonical": "Data Structures",
+    "category": "CS Fundamentals",
+    "aliases": ["data structures", "dsa", "algorithms", "data structures and algorithms"]
+  },
+  {
+    "canonical": "Object-Oriented Programming (OOP)",
+    "category": "CS Fundamentals",
+    "aliases": ["oop", "oops", "object oriented programming", "object-oriented programming"]
+  },
+  {
+    "canonical": "Machine Learning",
+    "category": "AI & Data Science",
+    "aliases": ["machine learning", "ml", "scikit-learn", "sklearn"]
+  },
+  {
+    "canonical": "Deep Learning",
+    "category": "AI & Data Science",
+    "aliases": ["deep learning", "neural networks", "tensorflow", "pytorch"]
+  },
+  {
+    "canonical": "Pandas",
+    "category": "AI & Data Science",
+    "aliases": ["pandas"]
+  },
+  {
+    "canonical": "NumPy",
+    "category": "AI & Data Science",
+    "aliases": ["numpy"]
+  },
+  {
+    "canonical": "Agile / Scrum",
+    "category": "Project Methodologies",
+    "aliases": ["agile", "scrum", "sprints", "kanban", "jira"]
+  },
+  {
+    "canonical": "Problem Solving",
+    "category": "Soft Skills",
+    "aliases": ["problem solving", "analytical thinking", "critical thinking", "troubleshooting"]
+  },
+  {
+    "canonical": "Team Collaboration",
+    "category": "Soft Skills",
+    "aliases": ["team collaboration", "teamwork", "cross-functional collaboration", "communication skills"]
+  }
+]

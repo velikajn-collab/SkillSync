@@ -1,0 +1,20 @@
+{% macro render_brand_logo(variant='nav') %}
+  <span class="skillsync-logo-frame {% if variant == 'auth' %}skillsync-logo-frame-auth{% else %}skillsync-logo-frame-nav{% endif %}">
+    <img
+      src="{{ url_for('static', filename='images/skillsync-logo-square-128.png') }}"
+      alt="SkillSync logo"
+      class="skillsync-brand-logo skillsync-logo-light"
+      width="{{ 64 if variant == 'auth' else 38 }}"
+      height="{{ 64 if variant == 'auth' else 38 }}"
+      decoding="async"
+    >
+    <img
+      src="{{ url_for('static', filename='images/skillsync-logo-tile-white-512.png') }}"
+      alt="SkillSync logo"
+      class="skillsync-brand-logo skillsync-logo-dark"
+      width="{{ 64 if variant == 'auth' else 38 }}"
+      height="{{ 64 if variant == 'auth' else 38 }}"
+      decoding="async"
+    >
+  </span>
+{% endmacro %}

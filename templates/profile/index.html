@@ -1,0 +1,729 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Profile &mdash; SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1 small">
+          <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}" class="text-decoration-none text-muted">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Step 1: Your Profile</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-1 text-dark">Your Profile</h2>
+      <p class="text-muted small mb-0">Complete your profile step by step. Add at least 3 skills to continue to Step 2.</p>
+    </div>
+
+    <!-- Profile Completeness Badge -->
+    <div class="skillsync-card px-3 py-2 d-flex align-items-center gap-3 bg-white flex-shrink-0">
+      <div>
+        <div class="small text-muted fw-semibold">Profile Completeness</div>
+        <div class="fw-bold text-dark fs-5" id="profileCompletenessValue">{{ profile.completion_percentage() }}%</div>
+      </div>
+      <div class="progress" style="width: 90px; height: 8px;">
+        <div
+          class="progress-bar bg-primary"
+          id="profileCompletenessBar"
+          role="progressbar"
+          style="width: {{ profile.completion_percentage() }}%;"
+          aria-valuenow="{{ profile.completion_percentage() }}"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  {% set current_step = 1 %}
+  {% include 'components/stepper.html' %}
+
+  <!-- Standalone Main Profile Form (controls linked via HTML5 form="profileForm" to avoid nested forms) -->
+  <form action="{{ url_for('profile.save') }}" method="POST" id="profileForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="active_section" id="activeSectionHidden" value="{{ active_section }}">
+    <input type="hidden" name="skills" id="skillsJsonHidden" value="{{ profile.skills or '[]' }}">
+    <input type="hidden" name="skill_proficiencies" id="skillProficienciesHidden" value="{{ profile.skill_proficiencies or '{}' }}">
+    <input type="hidden" name="projects" id="projectsJsonHidden" value="{{ profile.projects or '' }}">
+    <input type="hidden" name="experience" id="experienceJsonHidden" value="{{ profile.experience or '' }}">
+    <input type="hidden" name="certifications" id="certificationsJsonHidden" value="{{ profile.certifications or '' }}">
+  </form>
+
+  <div id="profileWorkspace" data-active-section="{{ active_section }}" data-max-upload-mb="{{ max_upload_mb }}">
+
+    <!-- 4-Section Profile Stepper -->
+    <div class="profile-stepper mb-4" role="tablist" aria-label="Profile sections">
+      <div class="profile-stepper-track">
+        <button
+          type="button"
+          class="profile-step-btn {% if active_section == 'basics' %}is-current{% endif %}"
+          data-section="basics"
+          role="tab"
+          aria-selected="{{ 'true' if active_section == 'basics' else 'false' }}"
+        >
+          <span class="profile-step-num">1</span>
+          <span class="min-w-0">
+            <span class="profile-step-label d-block">Basics</span>
+            <span class="profile-step-sub d-none d-sm-block">Name &amp; contact</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="profile-step-btn {% if active_section == 'education' %}is-current{% endif %}"
+          data-section="education"
+          role="tab"
+          aria-selected="{{ 'true' if active_section == 'education' else 'false' }}"
+        >
+          <span class="profile-step-num">2</span>
+          <span class="min-w-0">
+            <span class="profile-step-label d-block">Education</span>
+            <span class="profile-step-sub d-none d-sm-block">Degree &amp; college</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="profile-step-btn {% if active_section == 'skills' %}is-current{% endif %}"
+          data-section="skills"
+          role="tab"
+          aria-selected="{{ 'true' if active_section == 'skills' else 'false' }}"
+        >
+          <span class="profile-step-num">3</span>
+          <span class="min-w-0">
+            <span class="profile-step-label d-block">Skills</span>
+            <span class="profile-step-sub d-none d-sm-block">Skills &amp; resume</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="profile-step-btn {% if active_section == 'projects' %}is-current{% endif %}"
+          data-section="projects"
+          role="tab"
+          aria-selected="{{ 'true' if active_section == 'projects' else 'false' }}"
+        >
+          <span class="profile-step-num">4</span>
+          <span class="min-w-0">
+            <span class="profile-step-label d-block">Projects &amp; Experience</span>
+            <span class="profile-step-sub d-none d-sm-block">Work &amp; certificates</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== SECTION 1: BASICS ==================== -->
+    <section class="profile-section-pane {% if active_section != 'basics' %}d-none{% endif %}" data-section="basics" aria-label="Basics">
+      <div class="skillsync-card p-4 mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+          <div>
+            <h5 class="fw-bold mb-1 text-dark">
+              <i class="bi bi-person-vcard text-primary me-2"></i> Basic Information
+            </h5>
+            <p class="text-muted small mb-0">Confirm your name and contact details.</p>
+          </div>
+          <span class="badge bg-light text-muted border fw-normal small">Step 1 of 4</span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="full_name" class="form-label">Full Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="full_name"
+              name="full_name"
+              form="profileForm"
+              placeholder="Enter your full name"
+              value="{{ user.full_name or '' }}"
+              required
+            >
+          </div>
+
+          <div class="col-md-6">
+            <label for="account_email" class="form-label">
+              Email Address <span class="text-muted fw-normal small">(Sign-in email)</span>
+            </label>
+            <input
+              type="email"
+              class="form-control bg-light text-muted"
+              id="account_email"
+              value="{{ user.email or '' }}"
+              readonly
+              disabled
+            >
+          </div>
+
+          <div class="col-md-6">
+            <label for="phone" class="form-label">Phone Number <span class="text-muted fw-normal">(Optional)</span></label>
+            <input
+              type="tel"
+              class="form-control"
+              id="phone"
+              name="phone"
+              form="profileForm"
+              placeholder="e.g. +91 9876543210"
+              value="{{ profile.phone or '' }}"
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: EDUCATION ==================== -->
+    <section class="profile-section-pane {% if active_section != 'education' %}d-none{% endif %}" data-section="education" aria-label="Education">
+      <div class="skillsync-card p-4 mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+          <div>
+            <h5 class="fw-bold mb-1 text-dark">
+              <i class="bi bi-mortarboard text-primary me-2"></i> Education
+            </h5>
+            <p class="text-muted small mb-0">Add your degree, field of study, and college or university.</p>
+          </div>
+          <span class="badge bg-light text-muted border fw-normal small">Optional</span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="education_level" class="form-label">Degree / Qualification</label>
+            <input
+              type="text"
+              class="form-control"
+              id="education_level"
+              name="education_level"
+              form="profileForm"
+              placeholder="e.g. BCA, B.Tech, MCA, BSc"
+              value="{{ profile.education_level or '' }}"
+            >
+          </div>
+
+          <div class="col-md-6">
+            <label for="specialization" class="form-label">Specialization / Field of Study</label>
+            <input
+              type="text"
+              class="form-control"
+              id="specialization"
+              name="specialization"
+              form="profileForm"
+              placeholder="e.g. Computer Applications, Cloud Computing"
+              value="{{ profile.specialization or '' }}"
+            >
+          </div>
+
+          <div class="col-md-8">
+            <label for="institution" class="form-label">College / University</label>
+            <input
+              type="text"
+              class="form-control"
+              id="institution"
+              name="institution"
+              form="profileForm"
+              placeholder="e.g. ABC College of Technology"
+              value="{{ profile.institution or '' }}"
+            >
+          </div>
+
+          <div class="col-md-4">
+            <label for="graduation_year" class="form-label">Graduation Year</label>
+            <input
+              type="text"
+              class="form-control"
+              id="graduation_year"
+              name="graduation_year"
+              form="profileForm"
+              placeholder="e.g. 2026"
+              value="{{ profile.graduation_year or '' }}"
+            >
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: SKILLS ==================== -->
+    <section class="profile-section-pane {% if active_section != 'skills' %}d-none{% endif %}" data-section="skills" aria-label="Skills">
+      <div class="row g-4 align-items-start mb-4">
+
+        <!-- LEFT COLUMN: Skills List & Proficiency -->
+        <div class="col-lg-7">
+          <div class="skillsync-card p-4" id="yourSkillsCard">
+            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+              <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-award text-primary me-2"></i> Your Skills
+              </h5>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span
+                  class="badge {% if skills_with_proficiencies|length >= 3 %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% endif %}"
+                  id="confirmedSkillsCount"
+                >
+                  {% if skills_with_proficiencies|length >= 3 %}
+                    {{ skills_with_proficiencies|length }} Skills &bull; Ready for Step 2
+                  {% else %}
+                    {{ skills_with_proficiencies|length }} / 3 min skills
+                  {% endif %}
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm"
+                  id="clearAllSkillsBtn"
+                  data-bs-toggle="modal"
+                  data-bs-target="#clearAllSkillsModal"
+                >
+                  <i class="bi bi-trash3 me-1"></i> Clear all skills
+                </button>
+              </div>
+            </div>
+
+            <p class="text-muted small mb-3">
+              Add at least <strong>3 skills</strong> to continue to Step 2 (Target Role). Choose a proficiency level for each skill.
+            </p>
+
+            <div class="alert alert-warning py-2 px-3 small d-none mb-3" id="skillsMinAlert" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>
+              <span id="skillsMinAlertText">Please add at least 3 skills before continuing to Step 2.</span>
+            </div>
+
+            <!-- Add Skill Input + Proficiency -->
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  id="newSkillInput"
+                  placeholder="Type a skill (e.g. Python, SQL, React)..."
+                  list="taxonomyDatalist"
+                  aria-label="New skill name"
+                >
+              </div>
+              <div class="col-sm-3 col-6">
+                <select class="form-select form-select-sm" id="newSkillProficiency" aria-label="Default proficiency for new skill">
+                  {% for lvl in proficiency_levels %}
+                    <option value="{{ lvl }}" {% if lvl == 'Intermediate' %}selected{% endif %}>{{ lvl }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-3 col-6">
+                <button class="btn btn-primary btn-sm w-100 h-100" type="button" id="addNewSkillBtn">
+                  <i class="bi bi-plus-circle me-1"></i> Add Skill
+                </button>
+              </div>
+            </div>
+
+            <!-- Popular Quick-Add Chips -->
+            <div class="mb-3">
+              <span class="text-muted small fw-semibold d-block mb-2">Popular Skills:</span>
+              <div class="d-flex flex-wrap gap-1">
+                {% for suggestion in ['Python', 'SQL', 'Flask', 'JavaScript', 'HTML5', 'CSS3', 'Git', 'Bootstrap', 'Data Structures', 'REST API'] %}
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary py-1 px-2 text-dark quick-add-chip"
+                    data-skill="{{ suggestion }}"
+                    style="font-size: 0.78rem;"
+                  >
+                    + {{ suggestion }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Saved Skills Rows with Proficiency Select -->
+            <div class="skills-list-container" id="confirmedSkillsList" aria-live="polite">
+              <!-- Populated by static/js/profile.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Resume Upload, Extracted Skills Review, Compact Checklist -->
+        <div class="col-lg-5 d-flex flex-column gap-3">
+
+          <!-- Resume Upload Card -->
+          <div class="skillsync-card p-4" id="resumeUploadCard">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-file-earmark-arrow-up text-primary me-2"></i> Resume Upload
+              </h5>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">PDF &bull; DOCX</span>
+            </div>
+
+            <p class="text-muted small mb-3">
+              Upload your resume to scan for skills you can review and add to your profile.
+            </p>
+
+            <form action="{{ url_for('profile.upload_resume') }}" method="POST" enctype="multipart/form-data" id="resumeUploadForm">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="resume-dropzone mb-3" id="resumeDropzone">
+                <i class="bi bi-cloud-arrow-up fs-3 text-primary d-block mb-1"></i>
+                <div class="fw-semibold text-dark small mb-1">Drag &amp; drop your resume here</div>
+                <div class="text-muted small mb-2">or</div>
+                <label for="resume_file" class="btn btn-outline-primary btn-sm px-3 mb-1">
+                  <i class="bi bi-folder2-open me-1"></i> Browse file
+                </label>
+                <input
+                  type="file"
+                  class="d-none"
+                  id="resume_file"
+                  name="resume_file"
+                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                >
+                <div class="text-muted mt-2" style="font-size: 0.74rem;">
+                  Supported: PDF, DOCX &bull; Max {{ max_upload_mb }} MB
+                </div>
+                <div id="selectedResumePreview" class="small fw-semibold text-primary mt-2 d-none"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary-gradient w-100 btn-sm py-2" id="uploadResumeBtn">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Upload resume
+              </button>
+            </form>
+
+            <div id="resumeUploadStatus" class="d-none" role="status"></div>
+
+            <!-- Current Uploaded Resume Indicator -->
+            <div id="currentResumeBox" class="{% if not active_resume %}d-none{% endif %}">
+              {% if active_resume %}
+                <div class="mt-3 pt-3 border-top">
+                  <span class="text-muted small fw-semibold text-uppercase d-block mb-2">Current Resume</span>
+                  <div class="p-2 px-3 bg-light rounded-3 border d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2 text-truncate me-2">
+                      <i class="bi bi-file-earmark-text-fill fs-4 text-primary flex-shrink-0"></i>
+                      <div class="text-truncate">
+                        <div class="fw-bold text-dark text-truncate small" title="{{ active_resume.original_filename }}">
+                          {{ active_resume.original_filename }}
+                        </div>
+                        <div class="text-muted" style="font-size: 0.74rem;">
+                          {{ active_resume.formatted_file_size() }} &bull; Uploaded {{ active_resume.uploaded_at.strftime('%b %d, %Y') }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                      <a
+                        href="{{ url_for('profile.download_resume', resume_id=active_resume.id) }}"
+                        class="btn btn-outline-primary btn-sm"
+                        title="Download your resume"
+                        aria-label="Download your resume"
+                      >
+                        <i class="bi bi-download"></i>
+                      </a>
+                      <form action="{{ url_for('profile.delete_resume', resume_id=active_resume.id) }}" method="POST" id="deleteResumeForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete resume" aria-label="Delete resume">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Extracted Skills Review Card (Immediately below Resume Upload Card) -->
+          <div class="skillsync-card p-4 border-primary shadow-sm {% if not pending_skills %}d-none{% endif %}" id="extractedSkillsCard">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h6 class="fw-bold mb-0 text-primary">
+                <i class="bi bi-magic me-1"></i> Extracted Skills Review
+              </h6>
+              <span class="badge bg-primary text-white" id="extractedSkillsCountBadge">{{ pending_skills|length }} Found</span>
+            </div>
+            <p class="text-muted small mb-2">
+              Select the skills you want to add. Untick any that do not apply.
+            </p>
+
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="selectAllExtractedBtn">Select all</button>
+                <span class="text-muted small">&middot;</span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary" id="deselectAllExtractedBtn">Deselect all</button>
+              </div>
+            </div>
+
+            <div class="extracted-skills-grid p-2 bg-light rounded-3 border mb-3" id="extractedSkillsList">
+              <!-- Populated by static/js/profile.js -->
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary-gradient btn-sm w-100 py-2"
+              id="addSelectedExtractedBtn"
+              data-sync-url="{{ url_for('profile.sync_extracted_skills') }}"
+            >Add selected to my profile</button>
+
+            <div id="extractedSyncFeedback" class="d-none" role="status"></div>
+          </div>
+
+          <!-- Compact Profile Checklist -->
+          <div class="profile-checklist-card" id="profileChecklistCard">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.04em;">
+                <i class="bi bi-list-check text-primary me-1"></i> Profile Checklist
+              </span>
+            </div>
+
+            <div class="checklist-row" id="checklistSkills">
+              <span class="d-flex align-items-center gap-2 text-dark">
+                <i class="bi {% if checklist.skills_added %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} checklist-icon"></i>
+                <span>Skills added</span>
+              </span>
+              <span class="small {% if checklist.skills_added %}fw-semibold text-success{% else %}text-muted{% endif %} checklist-status">
+                {% if checklist.skills_added %}{{ checklist.skills_count }} added{% else %}Incomplete{% endif %}
+              </span>
+            </div>
+
+            <div class="checklist-row" id="checklistProject">
+              <span class="d-flex align-items-center gap-2 text-dark">
+                <i class="bi {% if checklist.project_added %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} checklist-icon"></i>
+                <span>Project added</span>
+              </span>
+              <span class="small {% if checklist.project_added %}fw-semibold text-success{% else %}text-muted{% endif %} checklist-status">
+                {% if checklist.project_added %}Added{% else %}Incomplete{% endif %}
+              </span>
+            </div>
+
+            <div class="checklist-row" id="checklistCertificate">
+              <span class="d-flex align-items-center gap-2 text-dark">
+                <i class="bi {% if checklist.certificate_added %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %} checklist-icon"></i>
+                <span>Certificate added</span>
+              </span>
+              <span class="small {% if checklist.certificate_added %}fw-semibold text-success{% else %}text-muted{% endif %} checklist-status">
+                {% if checklist.certificate_added %}Added{% else %}Incomplete{% endif %}
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: PROJECTS & EXPERIENCE ==================== -->
+    <section class="profile-section-pane {% if active_section != 'projects' %}d-none{% endif %}" data-section="projects" aria-label="Projects and Experience">
+
+      <!-- Projects Card -->
+      <div class="skillsync-card p-4 mb-3">
+        <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-code-slash text-primary me-2"></i> Projects
+            </h5>
+            <p class="text-muted small mb-0">Add, edit, or remove projects you have built.</p>
+          </div>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="addProjectBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Project
+          </button>
+        </div>
+
+        <div id="projectEditor" class="entry-editor-box mb-3 d-none">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label for="projectTitleInput" class="form-label small mb-1">Project Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="projectTitleInput" placeholder="e.g. SkillSync Career Platform">
+              <div class="invalid-feedback">Please enter a project title.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="projectTechInput" class="form-label small mb-1">Tools / Technologies</label>
+              <input type="text" class="form-control form-control-sm" id="projectTechInput" placeholder="e.g. Python, Flask, SQLite">
+            </div>
+            <div class="col-12">
+              <label for="projectDescInput" class="form-label small mb-1">Brief Description</label>
+              <textarea class="form-control form-control-sm" id="projectDescInput" rows="2" placeholder="What did you build and achieve?"></textarea>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="cancelProjectItemBtn">Cancel</button>
+              <button type="button" class="btn btn-primary btn-sm" id="saveProjectItemBtn">Save Project</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="projectsList" class="d-flex flex-column gap-2"></div>
+      </div>
+
+      <!-- Experience & Internships Card -->
+      <div class="skillsync-card p-4 mb-3">
+        <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-briefcase text-primary me-2"></i> Experience &amp; Internships
+            </h5>
+            <p class="text-muted small mb-0">Add internships, part-time roles, freelance work, or training.</p>
+          </div>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="addExperienceBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Experience
+          </button>
+        </div>
+
+        <div id="experienceEditor" class="entry-editor-box mb-3 d-none">
+          <div class="row g-2">
+            <div class="col-md-5">
+              <label for="expRoleInput" class="form-label small mb-1">Role / Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="expRoleInput" placeholder="e.g. Web Development Intern">
+              <div class="invalid-feedback">Please enter a role or title.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="expOrgInput" class="form-label small mb-1">Company / Organization</label>
+              <input type="text" class="form-control form-control-sm" id="expOrgInput" placeholder="e.g. XYZ Infotech">
+            </div>
+            <div class="col-md-3">
+              <label for="expDurationInput" class="form-label small mb-1">Duration</label>
+              <input type="text" class="form-control form-control-sm" id="expDurationInput" placeholder="e.g. 3 Months">
+            </div>
+            <div class="col-12">
+              <label for="expDescInput" class="form-label small mb-1">Key Responsibilities</label>
+              <textarea class="form-control form-control-sm" id="expDescInput" rows="2" placeholder="Briefly describe your work and tools used."></textarea>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="cancelExperienceItemBtn">Cancel</button>
+              <button type="button" class="btn btn-primary btn-sm" id="saveExperienceItemBtn">Save Experience</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="experienceList" class="d-flex flex-column gap-2"></div>
+      </div>
+
+      <!-- Certifications & Courses Card -->
+      <div class="skillsync-card p-4 mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-patch-check text-primary me-2"></i> Certifications &amp; Courses
+            </h5>
+            <p class="text-muted small mb-0">Keep your certificates, courses, and workshops organized here.</p>
+          </div>
+          <button type="button" class="btn btn-outline-primary btn-sm" id="addCertBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Certificate
+          </button>
+        </div>
+
+        <div id="certEditor" class="entry-editor-box mb-3 d-none">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label for="certNameInput" class="form-label small mb-1">Certificate / Course Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="certNameInput" placeholder="e.g. Python for Everybody">
+              <div class="invalid-feedback">Please enter a certificate or course name.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="certIssuerInput" class="form-label small mb-1">Platform / Issuer</label>
+              <input type="text" class="form-control form-control-sm" id="certIssuerInput" placeholder="e.g. Coursera, AWS">
+            </div>
+            <div class="col-md-2">
+              <label for="certYearInput" class="form-label small mb-1">Year</label>
+              <input type="text" class="form-control form-control-sm" id="certYearInput" placeholder="e.g. 2025">
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="cancelCertItemBtn">Cancel</button>
+              <button type="button" class="btn btn-primary btn-sm" id="saveCertItemBtn">Save Certificate</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="certificationsList" class="d-flex flex-column gap-2"></div>
+      </div>
+
+    </section>
+
+    <!-- Navigation Controls Footer -->
+    <div class="step-nav-footer">
+      <div>
+        <a
+          href="{{ url_for('dashboard.index') }}"
+          class="btn btn-outline-secondary px-3 {% if active_section != 'basics' %}d-none{% endif %}"
+          id="backToDashboardLink"
+        >
+          <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline-secondary px-3 {% if active_section == 'basics' %}d-none{% endif %}"
+          id="sectionBackBtn"
+        >
+          <i class="bi bi-arrow-left me-1"></i> Back
+        </button>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="submit"
+          form="profileForm"
+          name="action"
+          value="save"
+          class="btn btn-outline-primary px-3"
+          id="saveProfileBtn"
+        >
+          <i class="bi bi-check2-circle me-1"></i> Save Profile
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary-gradient px-4 {% if active_section == 'projects' %}d-none{% endif %}"
+          id="sectionNextBtn"
+        >
+          Next <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+
+        <button
+          type="submit"
+          form="profileForm"
+          name="action"
+          value="save_and_continue"
+          class="btn btn-primary-gradient px-4 py-2 {% if active_section != 'projects' %}d-none{% endif %}"
+          id="saveAndContinueBtn"
+        >Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i></button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Clear All Skills Confirmation Modal -->
+{% include 'components/clear_all_skills_modal.html' %}
+
+<!-- Delete Resume Confirmation Modal -->
+<div class="modal fade" id="deleteResumeModal" tabindex="-1" aria-labelledby="deleteResumeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="deleteResumeModalLabel">
+          <i class="bi bi-trash3-fill text-danger" aria-hidden="true"></i>
+          <span>Remove uploaded resume?</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-secondary">
+        <p class="mb-0">
+          This will remove your uploaded resume file and its extracted skill suggestions. Skills already saved to your profile will stay.
+        </p>
+      </div>
+      <div class="modal-footer border-top bg-light">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm px-3" id="confirmDeleteResumeBtn">
+          Yes, remove resume
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Datalist for Skills Autocomplete -->
+<datalist id="taxonomyDatalist">
+  {% for skill in taxonomy_skills %}
+    <option value="{{ skill }}">
+  {% endfor %}
+</datalist>
+
+<!-- Initial Profile Data Payload -->
+<script id="profileInitialData" type="application/json">
+{{ {
+  'skills': skills_with_proficiencies,
+  'projects': projects_list,
+  'experience': experience_list,
+  'certifications': certifications_list,
+  'pendingSkills': pending_skills
+}|tojson }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

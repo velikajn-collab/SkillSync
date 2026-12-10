@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+
+{% block title %}Roadmap &amp; Career Recommendations &mdash; SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="mb-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1 small">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}" class="text-decoration-none text-muted">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Step 4: Roadmap</li>
+      </ol>
+    </nav>
+    <h2 class="fw-bold mb-1 text-dark">Personalized Roadmap &amp; Career Recommendations</h2>
+    <p class="text-muted small mb-0">
+      Follow step-by-step learning resources for the skills you need, or explore career roles that fit your profile.
+    </p>
+  </div>
+
+  {% set current_step = 4 %}
+  {% include 'components/stepper.html' %}
+
+  <!-- View Tabs -->
+  <ul class="nav nav-pills gap-2 mb-4 p-1 bg-white rounded-3 border shadow-sm" id="roadmapPills" role="tablist">
+    <li class="nav-item flex-fill" role="presentation">
+      <a
+        class="nav-link text-center fw-semibold py-2 {% if active_view == 'roadmap' %}active{% endif %}"
+        id="roadmap-tab"
+        href="{{ url_for('roadmap.index', view='roadmap') }}"
+        role="tab"
+        aria-controls="roadmap-view"
+        aria-selected="{{ 'true' if active_view == 'roadmap' else 'false' }}"
+      >
+        <i class="bi bi-signpost-2 me-2"></i>
+        <span>Learning Roadmap</span>
+        {% if total_roadmap_steps > 0 %}
+          <span class="badge bg-white text-primary border ms-2">{{ total_roadmap_steps }} Step{% if total_roadmap_steps != 1 %}s{% endif %}</span>
+        {% endif %}
+      </a>
+    </li>
+    <li class="nav-item flex-fill" role="presentation">
+      <a
+        class="nav-link text-center fw-semibold py-2 {% if active_view == 'careers' %}active{% endif %}"
+        id="careers-tab"
+        href="{{ url_for('roadmap.index', view='careers') }}"
+        role="tab"
+        aria-controls="careers-view"
+        aria-selected="{{ 'true' if active_view == 'careers' else 'false' }}"
+      >
+        <i class="bi bi-briefcase me-2"></i>
+        <span>Career Recommendations</span>
+        {% if recommendations|length > 0 %}
+          <span class="badge bg-white text-primary border ms-2">{{ recommendations|length }} Roles</span>
+        {% endif %}
+      </a>
+    </li>
+  </ul>
+
+  <!-- TAB 1: LEARNING ROADMAP -->
+  {% if active_view == 'roadmap' %}
+
+    <!-- State 1: No Active Target Selected -->
+    {% if not active_target %}
+      <div class="skillsync-card p-5 text-center bg-white border mb-4">
+        <div class="stat-icon-wrapper stat-icon-sky mx-auto mb-3" style="width: 58px; height: 58px; font-size: 1.75rem;">
+          <i class="bi bi-bullseye"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">No Active Career Target Selected</h4>
+        <p class="text-muted small mx-auto mb-4" style="max-width: 520px;">
+          Pick a career role or upload a job description first so we can build a step-by-step learning plan for you.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a href="{{ url_for('career.index') }}" class="btn btn-primary-gradient px-4 py-2">
+            <i class="bi bi-crosshair me-1"></i> Choose Target Role
+          </a>
+          <a href="{{ url_for('roadmap.index', view='careers') }}" class="btn btn-outline-secondary px-4 py-2">
+            <i class="bi bi-lightbulb me-1"></i> View Recommended Roles
+          </a>
+        </div>
+      </div>
+
+    <!-- State 2: Target Defined But 0 Required Skills -->
+    {% elif roadmap_status == 'no_required_skills' %}
+      <div class="skillsync-card p-4 border-warning bg-light-subtle mb-4">
+        <div class="d-flex align-items-start gap-3">
+          <div class="stat-icon-wrapper flex-shrink-0" style="width: 48px; height: 48px; font-size: 1.35rem; background-color: #fef3c7;">
+            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="fw-bold text-dark mb-1">No Required Skills Configured</h5>
+            <p class="text-muted small mb-3">
+              Your target role <strong>{{ active_target.role_title }}</strong> has no required skills yet. Add skills to create your roadmap.
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="{{ url_for('career.index', edit_skills=1) }}" class="btn btn-warning btn-sm px-3">
+                <i class="bi bi-pencil-square me-1"></i> Add Required Skills
+              </a>
+              <a href="{{ url_for('career.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+                <i class="bi bi-arrow-repeat me-1"></i> Change Target Role
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- State 3: All Skills Matched -->
+    {% elif roadmap_status == 'all_matched' %}
+      <div class="skillsync-card p-5 text-center bg-white border border-success mb-4 shadow-sm">
+        <div class="stat-icon-wrapper stat-icon-emerald mx-auto mb-3" style="width: 64px; height: 64px; font-size: 2rem;">
+          <i class="bi bi-trophy-fill text-success"></i>
+        </div>
+        <h3 class="fw-bold text-success mb-2">100% Skill Readiness Achieved!</h3>
+        <p class="text-muted mx-auto mb-4" style="max-width: 540px;">
+          Great job! You already have all <strong>{{ active_target.get_required_skills_list()|length }}</strong> required skills for <strong>{{ active_target.role_title }}</strong>.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+          <a href="{{ url_for('roadmap.index', view='careers') }}" class="btn btn-primary-gradient px-4 py-2">
+            <i class="bi bi-compass me-1"></i> Explore Other Roles
+          </a>
+        </div>
+      </div>
+
+    <!-- State 4: Active Structured Roadmap -->
+    {% elif roadmap_record and roadmap_stages %}
+
+      <!-- Roadmap Overview Header (Single display of Active Target and target role name) -->
+      <div class="skillsync-card p-4 mb-4 bg-white border">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom mb-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+              <span class="badge bg-success-subtle text-success border border-success-subtle small fw-bold">
+                <i class="bi bi-check-circle-fill me-1"></i> Active Target
+              </span>
+              <span class="badge bg-light text-secondary border small">
+                {{ roadmap_record.missing_skills_count }} Skill{% if roadmap_record.missing_skills_count != 1 %}s{% endif %} to Learn
+              </span>
+            </div>
+            <h3 class="fw-bold text-dark mb-0">{{ active_target.role_title }}</h3>
+            {% if active_target.company and active_target.company != 'Industry Standard Benchmark' %}
+              <div class="text-muted small"><i class="bi bi-building me-1"></i> {{ active_target.company }}</div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <form action="{{ url_for('roadmap.regenerate') }}" method="POST" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-primary btn-sm" id="regenerateRoadmapBtn">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh Roadmap
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <p class="text-muted small mb-0">
+          Follow these steps in order from basics to advanced tools using the learning links below.
+        </p>
+      </div>
+
+      <!-- Roadmap Stages & Sequential Steps -->
+      {% for stage in roadmap_stages %}
+        <div class="mb-5">
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge {{ stage.stage_badge_class }} px-3 py-2 fw-bold text-uppercase small d-inline-flex align-items-center gap-1">
+                <i class="bi {{ stage.stage_icon }}"></i> Step Group {{ stage.stage_number }}: {{ stage.stage_title }}
+              </span>
+              <span class="text-muted small d-none d-md-inline">&bull; {{ stage.stage_description }}</span>
+            </div>
+            <span class="badge bg-light text-secondary border small">
+              {{ stage.skills|length }} Skill{% if stage.skills|length != 1 %}s{% endif %}
+            </span>
+          </div>
+
+          <div class="d-flex flex-column gap-4">
+            {% for item in stage.skills %}
+              <div class="skillsync-card p-4 bg-white border shadow-sm">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 pb-3 border-bottom">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="roadmap-step-badge">
+                      {{ item.step_number }}
+                    </div>
+                    <div>
+                      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <h4 class="fw-bold text-dark mb-0">{{ item.skill_name }}</h4>
+                        <span class="badge bg-light text-secondary border small">{{ item.category }}</span>
+                        <span class="badge bg-info-subtle text-info border border-info-subtle small">{{ item.difficulty }}</span>
+                      </div>
+                      <div class="text-muted small">
+                        Step {{ item.step_number }} in your roadmap
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    {% if item.status == 'partly covered' %}
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 fw-medium rounded-pill">
+                        {{ item.short_reason or 'Partly covered' }}
+                      </span>
+                    {% elif item.status == 'needs improvement' %}
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 fw-medium rounded-pill">
+                        Needs improvement ({{ item.user_level }} &rarr; {{ item.required_level }})
+                      </span>
+                    {% else %}
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fw-medium rounded-pill">
+                        Skill to learn
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <h6 class="fw-bold text-dark small text-uppercase mb-1" style="letter-spacing: 0.04em;">
+                    <i class="bi bi-info-circle text-primary me-1"></i> What to Learn
+                  </h6>
+                  <p class="text-secondary small mb-0">
+                    {{ item.short_explanation }}
+                  </p>
+                </div>
+
+                {% if item.topics %}
+                  <div class="mb-3 p-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold text-dark small text-uppercase mb-2" style="letter-spacing: 0.04em;">
+                      <i class="bi bi-list-check text-primary me-1"></i> Key Topics
+                    </h6>
+                    <div class="row g-2">
+                      {% for topic in item.topics %}
+                        <div class="col-md-6">
+                          <div class="topic-check-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>{{ topic }}</span>
+                          </div>
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endif %}
+
+                <div>
+                  <h6 class="fw-bold text-dark small text-uppercase mb-2" style="letter-spacing: 0.04em;">
+                    <i class="bi bi-link-45deg text-primary me-1"></i> Learning Resources
+                  </h6>
+                  <div class="row g-3">
+                    {% for res in item.resources %}
+                      <div class="col-md-6">
+                        <div class="roadmap-resource-card">
+                          <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                              <span class="badge bg-primary-subtle text-primary border border-primary-subtle small fw-semibold">
+                                <i class="bi bi-bookmark-fill me-1"></i> {{ res.type }}
+                              </span>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">{{ res.title }}</h6>
+                            <p class="text-muted small mb-3">{{ res.description }}</p>
+                          </div>
+                          <div>
+                            <a
+                              href="{{ res.url }}"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+                            >
+                              <span>Open Resource</span>
+                              <i class="bi bi-box-arrow-up-right small"></i>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+    {% endif %}
+
+  <!-- TAB 2: CAREER RECOMMENDATIONS -->
+  {% else %}
+
+    <!-- Overview Card -->
+    <div class="skillsync-card p-4 mb-4 bg-white border">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 pb-3 border-bottom mb-3">
+        <div>
+          <h3 class="fw-bold text-dark mb-1">Career Roles Matched to Your Skills</h3>
+          <p class="text-muted small mb-0">
+            Roles ranked from highest to lowest match based on the skills on your profile.
+          </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <form action="{{ url_for('roadmap.refresh_recommendations') }}" method="POST" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm" id="refreshRecsBtn">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Matches
+            </button>
+          </form>
+          {% if recs_status != 'empty_profile' %}
+            <a href="{{ url_for('profile.index') }}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-person-badge me-1"></i> Update Skills
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="text-muted small">
+        Showing {{ recommendations|length }} career role{% if recommendations|length != 1 %}s{% endif %}
+      </div>
+    </div>
+
+    <!-- State 1: Empty Profile -->
+    {% if recs_status == 'empty_profile' %}
+      <div class="skillsync-card p-5 text-center bg-white border mb-4">
+        <div class="stat-icon-wrapper mx-auto mb-3" style="width: 58px; height: 58px; font-size: 1.75rem; background-color: #fef3c7;">
+          <i class="bi bi-person-exclamation text-warning"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">No Skills Added Yet</h4>
+        <p class="text-muted small mx-auto mb-4" style="max-width: 520px;">
+          Add skills to your profile or upload your resume to see which career roles fit you best.
+        </p>
+        <a href="{{ url_for('profile.index') }}" class="btn btn-primary-gradient px-4 py-2">
+          <i class="bi bi-pencil-square me-1"></i> Add Skills to Profile
+        </a>
+      </div>
+
+    <!-- State 2: Ranked Recommendations -->
+    {% elif recommendations %}
+      <div class="row g-4">
+        {% for rec in recommendations %}
+          <div class="col-lg-6">
+            <div class="career-rec-card p-4 h-100 d-flex flex-column justify-content-between shadow-sm">
+              <div>
+
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                  <div>
+                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                      <span class="badge bg-light text-secondary border small">{{ rec.category }}</span>
+                      <span class="badge bg-light text-muted border small">{{ rec.level }}</span>
+                      {% if active_target and active_target.role_title == rec.role_title %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle small fw-bold">
+                          <i class="bi bi-check-circle-fill me-1"></i> Active Target
+                        </span>
+                      {% endif %}
+                    </div>
+                    <h5 class="fw-bold text-dark mb-1">{{ rec.role_title }}</h5>
+                    {% if rec.description %}
+                      <p class="text-muted small mb-2" style="font-size: 0.82rem;">{{ rec.description }}</p>
+                    {% endif %}
+                  </div>
+
+                  <div class="text-center flex-shrink-0">
+                    <div
+                      class="match-score-radial-wrapper {% if rec.match_percentage > 70 %}score-emerald{% elif rec.match_percentage >= 40 %}score-amber{% else %}score-rose{% endif %}"
+                      style="width: 78px; height: 78px; border-width: 4px;"
+                    >
+                      <div class="match-score-number" style="font-size: 1.25rem;">
+                        {{ rec.formatted_score() }}
+                      </div>
+                      <div class="match-score-label" style="font-size: 0.55rem;">MATCH</div>
+                    </div>
+                  </div>
+                </div>
+
+                {% if rec.recommendation_reason %}
+                  <div class="p-3 bg-light rounded-3 border mb-3">
+                    <div class="text-muted small fw-semibold mb-1" style="font-size: 0.72rem; letter-spacing: 0.04em;">
+                      <i class="bi bi-lightbulb-fill text-warning me-1"></i> WHY THIS FITS YOU
+                    </div>
+                    <p class="text-secondary small mb-0" style="font-size: 0.83rem;">
+                      {{ rec.recommendation_reason }}
+                    </p>
+                  </div>
+                {% endif %}
+
+                <div class="mb-3">
+                  <div class="mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="text-success small fw-semibold" style="font-size: 0.78rem;">
+                        <i class="bi bi-check-circle-fill me-1"></i> Skills you have ({{ rec.matched_count }})
+                      </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                      {% for sk in rec.get_matched_skills_list() %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-normal" style="font-size: 0.76rem;">
+                          {{ sk }}
+                        </span>
+                      {% else %}
+                        <span class="text-muted small fst-italic" style="font-size: 0.75rem;">None yet</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="text-danger small fw-semibold" style="font-size: 0.78rem;">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Skills to learn ({{ rec.missing_count }})
+                      </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                      {% for sk in rec.get_missing_skills_list() %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill fw-normal" style="font-size: 0.76rem;">
+                          {{ sk }}
+                        </span>
+                      {% else %}
+                        <span class="text-success small fw-semibold" style="font-size: 0.75rem;">All skills satisfied!</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="pt-3 border-top mt-2">
+                {% if active_target and active_target.role_title == rec.role_title %}
+                  <a href="{{ url_for('roadmap.index', view='roadmap') }}" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-signpost-2 me-1"></i> View Learning Roadmap
+                  </a>
+                {% else %}
+                  <form action="{{ url_for('roadmap.select_role', role_id=rec.role_id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                      <i class="bi bi-crosshair me-1"></i> Choose as Target Role
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  {% endif %}
+
+  <!-- Step Navigation Footer -->
+  <div class="step-nav-footer mt-4">
+    <a href="{{ url_for('analysis.index') }}" class="btn btn-outline-secondary px-3">
+      <i class="bi bi-arrow-left me-1"></i> Back to Step 3: Skill Match
+    </a>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-gradient px-4 py-2">
+      <i class="bi bi-grid-fill me-1"></i> Back to Dashboard
+    </a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+[
+  {
+    "id": "full-stack-python",
+    "title": "Full Stack Python Developer",
+    "category": "Web Development",
+    "level": "Entry-to-Mid Level",
+    "description": "Design and build end-to-end web applications with modern frontend interfaces, robust Python backend architectures, and relational databases.",
+    "required_skills": [
+      "Python",
+      "Flask",
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "SQL",
+      "Git",
+      "REST API"
+    ]
+  },
+  {
+    "id": "frontend-developer",
+    "title": "Frontend Web Developer",
+    "category": "Frontend Engineering",
+    "level": "Entry Level",
+    "description": "Craft responsive, accessible, and high-performance user interfaces and single-page applications using modern JavaScript libraries.",
+    "required_skills": [
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "React",
+      "Bootstrap",
+      "Git",
+      "REST API"
+    ]
+  },
+  {
+    "id": "backend-python-engineer",
+    "title": "Backend Developer (Python)",
+    "category": "Backend Engineering",
+    "level": "Entry-to-Mid Level",
+    "description": "Develop scalable RESTful APIs, data access layers, secure server-side business logic, and containerized deployment services.",
+    "required_skills": [
+      "Python",
+      "Flask",
+      "SQL",
+      "PostgreSQL",
+      "REST API",
+      "Docker",
+      "Git",
+      "Object-Oriented Programming (OOP)"
+    ]
+  },
+  {
+    "id": "backend-java-engineer",
+    "title": "Backend Developer (Java / Spring)",
+    "category": "Backend Engineering",
+    "level": "Entry-to-Mid Level",
+    "description": "Build high-throughput enterprise backend services and microservices using Java and modern Spring ecosystems.",
+    "required_skills": [
+      "Java",
+      "Spring Boot",
+      "SQL",
+      "MySQL",
+      "REST API",
+      "Git",
+      "Object-Oriented Programming (OOP)",
+      "Data Structures"
+    ]
+  },
+  {
+    "id": "data-analyst",
+    "title": "Data Analyst",
+    "category": "Data & Analytics",
+    "level": "Entry Level",
+    "description": "Perform exploratory data analysis, clean complex datasets, write analytical SQL queries, and synthesize actionable business metrics.",
+    "required_skills": [
+      "Python",
+      "SQL",
+      "Pandas",
+      "NumPy",
+      "Data Structures",
+      "Problem Solving"
+    ]
+  },
+  {
+    "id": "machine-learning-engineer",
+    "title": "Machine Learning Engineer",
+    "category": "AI & Machine Learning",
+    "level": "Mid Level",
+    "description": "Build, optimize, and deploy predictive machine learning pipelines and deep neural models on structured and unstructured datasets.",
+    "required_skills": [
+      "Python",
+      "Machine Learning",
+      "Deep Learning",
+      "Pandas",
+      "NumPy",
+      "Data Structures",
+      "Git"
+    ]
+  },
+  {
+    "id": "cloud-devops-engineer",
+    "title": "Cloud & DevOps Engineer",
+    "category": "Cloud & Infrastructure",
+    "level": "Entry-to-Mid Level",
+    "description": "Automate deployment workflows, configure CI/CD pipelines, containerize microservices, and manage resilient cloud infrastructure.",
+    "required_skills": [
+      "Linux",
+      "Docker",
+      "Kubernetes",
+      "AWS",
+      "Git",
+      "Python",
+      "Problem Solving"
+    ]
+  },
+  {
+    "id": "software-engineer-core",
+    "title": "Software Development Engineer (SDE Core)",
+    "category": "Software Engineering",
+    "level": "Entry Level",
+    "description": "Design clean software architectures, optimize complex algorithmic data structures, and solve engineering challenges using OOP principles.",
+    "required_skills": [
+      "Data Structures",
+      "Object-Oriented Programming (OOP)",
+      "Python",
+      "C++",
+      "SQL",
+      "Git",
+      "Problem Solving"
+    ]
+  },
+  {
+    "id": "full-stack-javascript",
+    "title": "Full Stack JavaScript Developer",
+    "category": "Web Development",
+    "level": "Entry-to-Mid Level",
+    "description": "Build cohesive web applications across client and server with modern JavaScript, React frontends, Node/Express runtimes, and MongoDB.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "HTML5",
+      "CSS3",
+      "Git",
+      "REST API"
+    ]
+  },
+  {
+    "id": "database-administrator",
+    "title": "Database Administrator / SQL Specialist",
+    "category": "Database Engineering",
+    "level": "Entry Level",
+    "description": "Manage database performance, create optimized relational schemas, enforce referential integrity, and maintain high availability.",
+    "required_skills": [
+      "SQL",
+      "MySQL",
+      "PostgreSQL",
+      "SQLite",
+      "Linux",
+      "Problem Solving"
+    ]
+  }
+]

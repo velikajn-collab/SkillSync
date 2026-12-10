@@ -1,0 +1,27 @@
+<div class="modal fade" id="clearAllSkillsModal" tabindex="-1" aria-labelledby="clearAllSkillsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="clearAllSkillsModalLabel">
+          <i class="bi bi-exclamation-triangle-fill text-danger" aria-hidden="true"></i>
+          <span>Clear all skills?</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-secondary">
+        <p class="mb-0">
+          This will remove all your profile skills and extracted resume data. Your target role will stay, but your skill match will be deleted.
+        </p>
+      </div>
+      <div class="modal-footer border-top bg-light">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+        <form action="{{ url_for('profile.clear_skills') }}" method="POST" class="d-inline" data-reset-form data-loading-text="Clearing skills...">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm px-3" id="confirmClearAllSkillsBtn">
+            Yes, clear skills
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
